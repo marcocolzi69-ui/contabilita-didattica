@@ -74,10 +74,14 @@ export function Classi({ docenteId }: { docenteId: string }) {
             <p className="aiuto">Creata il {fData(c.creata_il.slice(0, 10))} · {iscritti.length} iscritti</p>
             {iscritti.length > 0 && (
               <table className="griglia stretta">
-                <thead><tr><th>Nickname</th><th>Iscritto il</th></tr></thead>
+                <thead><tr><th>Nickname</th><th>Iscritto il</th><th>Password</th></tr></thead>
                 <tbody>
                   {iscritti.map((s) => (
-                    <tr key={s.id}><td>{s.nickname}</td><td>{fData(s.creato_il.slice(0, 10))}</td></tr>
+                    <tr key={s.id}>
+                      <td>{s.nickname}</td>
+                      <td>{fData(s.creato_il.slice(0, 10))}</td>
+                      <td><ReimpostaPassword studente={s} /></td>
+                    </tr>
                   ))}
                 </tbody>
               </table>
@@ -86,5 +90,35 @@ export function Classi({ docenteId }: { docenteId: string }) {
         );
       })}
     </section>
+  );
+}
+
+/** Teacher sets a new password and tells it to the student in class. */
+function ReimpostaPassword({ studente }: { studente: Studente }) {
+  const [aperto, setAperto] = useState(false);
+  const [nuova, setNuova] = useState('');
+  const [esito, setEsito] = useState('');
+  if (!aperto) {
+    return (
+      <span>
+        <button className="piccolo" onClick={() => { setAperto(true); setEsito(''); }}>Reimposta password</button>
+        {esito && <span className="ok"> {esito}</span>}
+      </span>
+    );
+  }
+  const conferma = async () => {
+    const { error } = await supabase.rpc('reimposta_password', { p_studente: studente.id, p_password: nuova });
+    if (error) return setEsito(messaggioErrore(error));
+    setEsito(`Fatto: comunica a ${studente.nickname} la nuova password.`);
+    setNuova('');
+    setAperto(false);
+  };
+  return (
+    <span className="reimposta">
+      <input value={nuova} onChange={(e) => setNuova(e.target.value)} placeholder="nuova password (min. 6)" aria-label={`Nuova password per ${studente.nickname}`} />
+      <button className="piccolo" disabled={nuova.length < 6} onClick={conferma}>Salva</button>
+      <button className="piccolo" onClick={() => setAperto(false)}>Annulla</button>
+      {esito && <span className="aiuto"> {esito}</span>}
+    </span>
   );
 }
