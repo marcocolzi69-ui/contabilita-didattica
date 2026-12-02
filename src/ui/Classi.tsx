@@ -47,8 +47,9 @@ export function Classi({ docenteId }: { docenteId: string }) {
   const crea = async (e: React.FormEvent) => {
     e.preventDefault();
     setErrore('');
-    if (!nome.trim()) return setErrore('Scrivi un nome per la classe.');
-    const { error } = await supabase.from('classi').insert({ docente_id: docenteId, nome: nome.trim(), codice: nuovoCodice() });
+    // An empty name is fine: the grey hint looked like a pre-filled value.
+    const nomeClasse = nome.trim() || `Classe del ${new Date().toLocaleDateString('it-IT')}`;
+    const { error } = await supabase.from('classi').insert({ docente_id: docenteId, nome: nomeClasse, codice: nuovoCodice() });
     if (error) return setErrore(messaggioErrore(error));
     setNome('');
     carica();
@@ -59,7 +60,7 @@ export function Classi({ docenteId }: { docenteId: string }) {
       <h1>Classi</h1>
       <p className="aiuto">Crea una classe e detta agli studenti il suo codice: lo useranno una sola volta, per iscriversi.</p>
       <form className="filtri" onSubmit={crea}>
-        <label>Nome della classe <input value={nome} onChange={(e) => setNome(e.target.value)} placeholder="es. Contabilità gennaio 2027" /></label>
+        <label>Nome della classe <input value={nome} onChange={(e) => setNome(e.target.value)} placeholder="scrivi il nome (facoltativo)" /></label>
         <button className="tasto">Crea classe</button>
       </form>
       {errore && <p className="errore" role="alert">{errore}</p>}
