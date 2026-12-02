@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { correggi, correggiCaso, puntiTesto, type Blocco, type RispostaCaso } from './esercizi';
+import { correggi, correggiCaso, correggiPrimaNota, puntiTesto, type Blocco, type RispostaCaso } from './esercizi';
 
 const caso = (data: string, ...righe: [number | null, string, number, number][]): RispostaCaso => ({
   data,
@@ -54,5 +54,40 @@ describe('correggi', () => {
     expect(e.punti).toBe(1.5);
     expect(puntiTesto(e)).toBe('1,5 su 2');
     expect(e.blocchi.q.stato).toBe('giusto');
+  });
+});
+
+describe('correggiPrimaNota', () => {
+  const reg = (id: string, op: string, data: string, ...righe: [number, string, number, number][]) => ({
+    id, numero: 1, data, causale: 'GEN', descrizione: '', operazione: op,
+    righe: righe.map(([conto, natura, dare, avere]) => ({ conto, natura: natura as never, dare, avere })),
+  });
+  const ops = [{ id: 'o1', testo: 'Acquisto' }, { id: 'o2', testo: 'Stipendi' }];
+  const sol = [
+    reg('s1', 'o1', '2027-01-03', [82, 'VEN', 100000, 0], [67, 'VFP', 0, 100000]),
+    reg('s2', 'o2', '2027-01-31', [98, 'VEN', 200000, 0], [75, 'VFP', 0, 200000]),
+    reg('s3', 'o2', '2027-01-31', [75, 'VFA', 50000, 0], [74, 'VFP', 0, 50000]),
+  ];
+  it('scores one point per operation, pairing several entries', () => {
+    const studente = [
+      reg('a', 'o1', '2027-01-03', [67, 'VFP', 0, 100000], [82, 'VEN', 100000, 0]),
+      reg('b', 'o2', '2027-01-31', [75, 'VFA', 50000, 0], [74, 'VFP', 0, 50000]),
+      reg('c', 'o2', '2027-01-31', [98, 'VEN', 200000, 0], [75, 'VFP', 0, 200000]),
+    ];
+    const e = correggiPrimaNota(ops, studente, sol);
+    expect(e.massimo).toBe(2);
+    expect(e.punti).toBe(2);
+  });
+  it('fails an operation with a missing entry and marks unrecorded ones', () => {
+    const studente = [reg('b', 'o2', '2027-01-31', [98, 'VEN', 200000, 0], [75, 'VFP', 0, 200000])];
+    const e = correggiPrimaNota(ops, studente, sol);
+    expect(e.operazioni?.o1.stato).toBe('vuoto');
+    expect(e.operazioni?.o2.stato).toBe('errato');
+    expect(e.punti).toBe(0);
+  });
+  it('counts inside correggi', () => {
+    const blocchi: Blocco[] = [{ id: 'p', tipo: 'primanota', testo: '', operazioni: ops, iniziali: [] }];
+    const e = correggi(blocchi, { p: { registrazioni: sol } }, { p: { registrazioni: sol } });
+    expect(puntiTesto(e)).toBe('2 su 2');
   });
 });

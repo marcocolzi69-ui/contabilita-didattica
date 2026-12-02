@@ -38,6 +38,8 @@ export interface Riga {
   dare: Cents;
   avere: Cents;
   descrizione?: string;
+  /** Exercises only: the nature the student states for the line. */
+  natura?: Quadrante;
 }
 
 export interface Registrazione {
@@ -48,6 +50,8 @@ export interface Registrazione {
   descrizione: string;
   iva?: DatiIva;
   righe: Riga[];
+  /** Exercises only: the operation of the text this entry records. */
+  operazione?: string;
 }
 
 export type Sezione = 'D' | 'A';

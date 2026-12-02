@@ -1,10 +1,11 @@
 import { quadrante, trovaConto } from '../domain/conti';
 import {
-  casoVuoto, isCaso, NATURE, rigaVuota,
+  casoVuoto, isCaso, isPrimaNota, NATURE, rigaVuota,
   type Blocco, type EsitoBlocco, type Esito, type EsitoRiga, type Risposta, type RispostaCaso, type Risposte, type RigaCaso,
 } from '../domain/esercizi';
 import { data as fData, euro } from '../domain/formato';
 import { CampoConto, CampoImporto } from './campi';
+import { CorrezionePrimaNota, PannelloPrimaNota } from './PrimaNotaEsercizio';
 
 const LETTERE = 'ABCDEFGHIJ';
 
@@ -83,6 +84,7 @@ export function numerazione(blocchi: Blocco[]): Record<string, string> {
   for (const b of blocchi) {
     if (b.tipo === 'scelta') n[b.id] = `Domanda ${++d}`;
     if (b.tipo === 'caso') n[b.id] = `Caso ${++c}`;
+    if (b.tipo === 'primanota') n[b.id] = 'Prima nota';
   }
   return n;
 }
@@ -108,6 +110,18 @@ export function Svolgimento(props: { blocchi: Blocco[]; risposte: Risposte; onCh
               <GrigliaCaso
                 valore={isCaso(props.risposte[b.id]) ? (props.risposte[b.id] as RispostaCaso) : casoVuoto(b.righe)}
                 onChange={(v) => props.onChange(b.id, v)}
+              />
+            </>
+          )}
+          {b.tipo === 'primanota' && (
+            <>
+              <h3>{num[b.id]}</h3>
+              <TestoBlocco testo={b.testo} />
+              <PannelloPrimaNota
+                blocco={b}
+                natura="studente"
+                registrazioni={isPrimaNota(props.risposte[b.id]) ? (props.risposte[b.id] as { registrazioni: [] }).registrazioni : []}
+                onChange={(registrazioni) => props.onChange(b.id, { registrazioni })}
               />
             </>
           )}
@@ -176,6 +190,16 @@ export function Correzione(props: { blocchi: Blocco[]; soluzione: Risposte; risp
                   </li>
                 ))}
               </ul>
+            </div>
+          );
+        }
+        if (b.tipo === 'primanota') {
+          const r = props.risposte[b.id];
+          return (
+            <div key={b.id} className="blocco">
+              <h3>{num[b.id]} {e && <span className="tenue piccolo-testo">· {e.punti.toString().replace('.', ',')} su {e.massimo} operazioni</span>} <Bollino e={e} /></h3>
+              <TestoBlocco testo={b.testo} />
+              <CorrezionePrimaNota blocco={b} esito={e} registrazioni={isPrimaNota(r) ? r.registrazioni : []} />
             </div>
           );
         }

@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useState } from 'react';
 import {
-  casoVuoto, correggi, GIUDIZI, isCaso, leggiFileEsercizio, nuovoIdBlocco, puntiTesto,
+  casoVuoto, correggi, GIUDIZI, isCaso, isPrimaNota, leggiFileEsercizio, nuovoIdBlocco, puntiTesto,
   type Blocco, type FileEsercizio, type Risposte, type RispostaCaso, type TipoBlocco,
 } from '../domain/esercizi';
 import { daCampoDataOra, dataOra, perCampoDataOra } from '../domain/formato';
 import { messaggioErrore, supabase } from '../lib/supabase';
 import { Correzione, GrigliaCaso, numerazione } from './Blocchi';
+import { PannelloPrimaNota, SituazioneIniziale } from './PrimaNotaEsercizio';
 
 interface RigaEsercizio { id: string; titolo: string; aggiornato_il: string }
 interface Classe { id: string; nome: string }
@@ -80,13 +81,14 @@ function Elenco({ onApri, onNuovo }: { onApri: (id: string) => void; onNuovo: (b
   );
 }
 
-const NOMI_TIPO: Record<TipoBlocco, string> = { testo: 'Testo', scelta: 'Domanda a risposta multipla', caso: 'Caso da registrare' };
+const NOMI_TIPO: Record<TipoBlocco, string> = { testo: 'Testo', scelta: 'Domanda a risposta multipla', caso: 'Caso da registrare', primanota: 'Prima nota completa' };
 
 function bloccoNuovo(tipo: TipoBlocco): Blocco {
   const id = nuovoIdBlocco();
   if (tipo === 'testo') return { id, tipo, testo: '' };
   if (tipo === 'scelta') return { id, tipo, domanda: '', opzioni: ['', '', '', ''] };
-  return { id, tipo, titolo: '', testo: '', righe: 2 };
+  if (tipo === 'primanota') return { id, tipo, testo: '', operazioni: [{ id: nuovoIdBlocco(), testo: '' }], iniziali: [] };
+  return { id, tipo: 'caso', titolo: '', testo: '', righe: 2 };
 }
 
 function Editor(props: {
@@ -229,6 +231,36 @@ function Editor(props: {
               </div>
             </>
           )}
+          {b.tipo === 'primanota' && (
+            <>
+              <textarea rows={3} value={b.testo} onChange={(e) => aggiornaBlocco(i, { ...b, testo: e.target.value })} placeholder="Introduzione: azienda, periodo, istruzioni…" />
+              <b>Operazioni da registrare</b>
+              {b.operazioni.map((op, k) => (
+                <div key={op.id} className="opzione-modifica">
+                  <span className="tenue">{k + 1}.</span>
+                  <textarea rows={2} value={op.testo} onChange={(e) => aggiornaBlocco(i, { ...b, operazioni: b.operazioni.map((x) => (x.id === op.id ? { ...x, testo: e.target.value } : x)) })} placeholder="es. 03/01 Acquistate merci da Rossi Spa, fattura n. 15, imponibile 1.000,00 + IVA 22%" />
+                  {b.operazioni.length > 1 && <button className="piccolo" onClick={() => aggiornaBlocco(i, { ...b, operazioni: b.operazioni.filter((x) => x.id !== op.id) })} aria-label="Togli operazione">×</button>}
+                </div>
+              ))}
+              <div className="riga-azioni">
+                <button className="piccolo" onClick={() => aggiornaBlocco(i, { ...b, operazioni: [...b.operazioni, { id: nuovoIdBlocco(), testo: '' }] })}>+ operazione</button>
+              </div>
+              <details className="soluzione-box" open={b.iniziali.length > 0}>
+                <summary><b>Situazione iniziale</b> <span className="tenue">(facoltativa: lo studente la trova già registrata)</span></summary>
+                <SituazioneIniziale registrazioni={b.iniziali} onChange={(iniziali) => aggiornaBlocco(i, { ...b, iniziali })} />
+              </details>
+              <div className="soluzione-box">
+                <b>Soluzione</b>
+                <span className="tenue piccolo-testo">Premi "Registra" accanto a ogni operazione e inserisci le scritture corrette. La natura si compila da sola dal conto, ma puoi cambiarla.</span>
+                <PannelloPrimaNota
+                  blocco={b}
+                  natura="docente"
+                  registrazioni={isPrimaNota(soluzione[b.id]) ? (soluzione[b.id] as { registrazioni: never[] }).registrazioni : []}
+                  onChange={(registrazioni) => cambiaSoluzione(b.id, { registrazioni })}
+                />
+              </div>
+            </>
+          )}
         </div>
       ))}
 
@@ -236,6 +268,7 @@ function Editor(props: {
         <button className="piccolo grande" onClick={() => aggiungi('testo')}>+ Testo</button>
         <button className="piccolo grande" onClick={() => aggiungi('scelta')}>+ Domanda a risposta multipla</button>
         <button className="piccolo grande" onClick={() => aggiungi('caso')}>+ Caso da registrare</button>
+        <button className="piccolo grande" onClick={() => aggiungi('primanota')}>+ Prima nota completa</button>
       </div>
 
       {errore && <p className="errore" role="alert">{errore}</p>}

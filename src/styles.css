@@ -186,3 +186,19 @@ td.sbagliato, li.sbagliato, span.sbagliato { background: #fde2df; }
 @media (max-width: 760px) {
   .caso-griglia .griglia, .griglia.esito { display: block; overflow-x: auto; }
 }
+.pannello-pn { margin-top: 8px; }
+.pannello-pn section h1 { font-size: 18px; }
+.schede-esercizio { display: flex; flex-wrap: wrap; gap: 4px; border-bottom: 1px solid var(--bordo); margin-bottom: 10px; }
+.schede-esercizio button { background: none; border: 0; border-bottom: 3px solid transparent; padding: 6px 10px; cursor: pointer; color: var(--tenue); }
+.schede-esercizio button.attiva { border-bottom-color: var(--accento); color: var(--testo); font-weight: 600; }
+.griglia.operazioni .testo-operazione { white-space: pre-wrap; }
+.link.registrazione { display: block; text-align: left; padding: 1px 0; }
+.operazione-testo { background: var(--accento-chiaro); border-left: 4px solid var(--accento); padding: 8px 12px; border-radius: 3px; }
+.operazioni-esito { display: flex; flex-direction: column; gap: 10px; }
+.operazione-esito { border-top: 1px solid var(--bordo); padding-top: 8px; }
+.operazione-esito > p { margin: 0 0 6px; }
+.esito-registrazione { margin: 0 0 8px 12px; }
+.esito-registrazione p { margin: 0 0 4px; font-size: 13px; }
+.opzione-modifica textarea { flex: 1; }
+details.soluzione-box summary { cursor: pointer; }
+.operazione-esito:first-child { border-top: 0; padding-top: 0; }

@@ -5,6 +5,7 @@ import { data as fData, euro } from '../domain/formato';
 import { quadratura } from '../domain/stampe';
 import type { DatiIva, Registrazione, Riga } from '../domain/types';
 import { CampoConto, CampoImporto } from './campi';
+import { NATURE } from '../domain/esercizi';
 import { nuovoId } from './store';
 
 type Props = {
@@ -103,12 +104,23 @@ export function PrimaNota({ regs, setRegs }: Props) {
   );
 }
 
-function Maschera(props: {
+/**
+ * How the nature of each line is handled: shown from the chart of accounts
+ * (free practice), chosen by the student (exercises), or chosen by the
+ * teacher with a suggestion from the account (solutions).
+ */
+export type ModoNatura = 'auto' | 'studente' | 'docente';
+
+export function Maschera(props: {
   iniziale: Registrazione;
   onConferma: (r: Registrazione) => void;
   onAnnulla: () => void;
   onElimina?: () => void;
+  natura?: ModoNatura;
+  /** Shown above the form, e.g. the text of the operation to record. */
+  intestazione?: React.ReactNode;
 }) {
+  const modo = props.natura ?? 'auto';
   const [r, setR] = useState<Registrazione>(props.iniziale);
   // F10 may fire while a field is still being edited: read the latest state.
   const ultimo = useRef(r);
@@ -147,11 +159,23 @@ function Maschera(props: {
   };
 
   const setRiga = (i: number, campi: Partial<Riga>) =>
-    setR({ ...r, righe: r.righe.map((riga, j) => (j === i ? { ...riga, ...campi } : riga)) });
+    setR({
+      ...r,
+      righe: r.righe.map((riga, j) => {
+        if (j !== i) return riga;
+        const n = { ...riga, ...campi };
+        const c = trovaConto(n.conto);
+        if (modo === 'docente' && !n.natura && c && (n.dare || n.avere)) n.natura = quadrante(c.natura, n.dare ? 'D' : 'A');
+        return n;
+      }),
+    });
 
   const conferma = () => {
     const cur = ultimo.current;
-    const righe = cur.righe.filter((x) => x.conto != null || x.dare || x.avere);
+    const righe = cur.righe.filter((x) => x.conto != null || x.dare || x.avere).map((x) => {
+      const c = trovaConto(x.conto);
+      return modo === 'docente' && !x.natura && c && (x.dare || x.avere) ? { ...x, natura: quadrante(c.natura, x.dare ? 'D' : 'A') } : x;
+    });
     props.onConferma({ ...cur, righe });
   };
 
@@ -173,6 +197,7 @@ function Maschera(props: {
   return (
     <section>
       <h1>Prima nota · registrazione n. {r.numero}</h1>
+      {props.intestazione}
 
       <fieldset className="testata">
         <label>
@@ -245,8 +270,7 @@ function Maschera(props: {
             <th>Conto</th>
             <th className="num">Dare</th>
             <th className="num">Avere</th>
-            <th>Natura</th>
-            <th>Quadrante</th>
+            {modo === 'auto' ? (<><th>Natura</th><th>Quadrante</th></>) : <th>Natura</th>}
             <th></th>
           </tr>
         </thead>
@@ -260,8 +284,17 @@ function Maschera(props: {
                 <td><CampoConto value={riga.conto} onChange={(c) => setRiga(i, { conto: c })} label={`Conto riga ${i + 1}`} /></td>
                 <td><CampoImporto value={riga.dare} onChange={(c) => setRiga(i, { dare: c, avere: c ? 0 : riga.avere })} label={`Dare riga ${i + 1}`} /></td>
                 <td><CampoImporto value={riga.avere} onChange={(c) => setRiga(i, { avere: c, dare: c ? 0 : riga.dare })} label={`Avere riga ${i + 1}`} /></td>
-                <td>{conto?.natura}</td>
-                <td>{conto && sez ? <span className={`quad q-${quadrante(conto.natura, sez)}`}>{quadrante(conto.natura, sez)}</span> : ''}</td>
+                {modo === 'auto' ? (<>
+                  <td>{conto?.natura}</td>
+                  <td>{conto && sez ? <span className={`quad q-${quadrante(conto.natura, sez)}`}>{quadrante(conto.natura, sez)}</span> : ''}</td>
+                </>) : (
+                  <td>
+                    <select value={riga.natura ?? ''} aria-label={`Natura riga ${i + 1}`} onChange={(e) => setRiga(i, { natura: (e.target.value || undefined) as Riga['natura'] })}>
+                      <option value="">—</option>
+                      {NATURE.map((n) => <option key={n.valore} value={n.valore}>{n.nome}</option>)}
+                    </select>
+                  </td>
+                )}
                 <td>
                   <button className="piccolo" title="Togli riga" onClick={() => setR({ ...r, righe: r.righe.filter((_, j) => j !== i) })}>×</button>
                 </td>
@@ -276,7 +309,7 @@ function Maschera(props: {
             </td>
             <td className="num"><b>{euro(q.dare, true)}</b></td>
             <td className="num"><b>{euro(q.avere, true)}</b></td>
-            <td colSpan={3}>
+            <td colSpan={modo === 'auto' ? 3 : 2}>
               <span className={`semaforo ${q.quadra ? 'verde' : 'rosso'}`} />
               {q.quadra ? 'Quadra' : q.dare === 0 && q.avere === 0 ? 'Inserisci gli importi' : `Differenza ${euro(Math.abs(q.differenza), true)} in ${q.differenza > 0 ? 'avere' : 'dare'}`}
             </td>
