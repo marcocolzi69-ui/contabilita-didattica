@@ -13,7 +13,7 @@ export interface Conto {
   natura: Natura;
 }
 
-export type Registro = 'acquisti' | 'vendite';
+export type Registro = 'acquisti' | 'vendite' | 'corrispettivi';
 
 export interface DatiIva {
   registro: Registro;

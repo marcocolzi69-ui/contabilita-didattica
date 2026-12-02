@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { quadrante, trovaConto } from '../domain/conti';
-import { CAUSALI, impostaDa, righeDaCausale, trovaCausale } from '../domain/causali';
+import { CAUSALI, impostaDa, righeDaCausale, scorporo, trovaCausale } from '../domain/causali';
 import { data as fData, euro } from '../domain/formato';
 import { quadratura } from '../domain/stampe';
 import type { Registrazione, Riga } from '../domain/types';
@@ -130,10 +130,18 @@ function Maschera(props: {
     setR({ ...r, causale: codice, descrizione: r.descrizione || c.descrizione, iva, righe: righeDaCausale(c, iva) });
   };
 
-  const aggiornaIva = (campi: Partial<NonNullable<Registrazione['iva']>>) => {
+  const aggiornaIva = (campi: Partial<NonNullable<Registrazione['iva']>> & { lordo?: number }) => {
     if (!r.iva || !causale) return;
-    const iva = { ...r.iva, ...campi };
-    if ('imponibile' in campi || 'aliquota' in campi) iva.imposta = impostaDa(iva.imponibile, iva.aliquota);
+    const { lordo, ...resto } = campi;
+    const iva = { ...r.iva, ...resto };
+    if (iva.registro === 'corrispettivi') {
+      // Retail takings are entered gross: the VAT is extracted (scorporo).
+      if (lordo !== undefined || 'aliquota' in campi) {
+        Object.assign(iva, scorporo(lordo ?? r.iva.imponibile + r.iva.imposta, iva.aliquota));
+      }
+    } else if ('imponibile' in campi || 'aliquota' in campi) {
+      iva.imposta = impostaDa(iva.imponibile, iva.aliquota);
+    }
     // Keep the accounts the student chose, refresh only the amounts.
     const proposte = righeDaCausale(causale, iva);
     const righe = r.righe.map((riga, i) => {
@@ -196,7 +204,13 @@ function Maschera(props: {
 
       {r.iva && (
         <fieldset className="testata iva">
-          <legend>Documento IVA · registro {r.iva.registro}</legend>
+          <legend>{r.iva.registro === 'corrispettivi' ? 'Corrispettivi del giorno' : `Documento IVA · registro ${r.iva.registro}`}</legend>
+          {r.iva.registro === 'corrispettivi' ? (
+            <label>
+              Incasso lordo (IVA compresa)
+              <CampoImporto value={r.iva.imponibile + r.iva.imposta} onChange={(c) => aggiornaIva({ lordo: c })} />
+            </label>
+          ) : (<>
           <label>
             N. doc.
             <input value={r.iva.numeroDocumento} onChange={(e) => aggiornaIva({ numeroDocumento: e.target.value })} />
@@ -209,9 +223,10 @@ function Maschera(props: {
             {r.iva.registro === 'acquisti' ? 'Fornitore' : 'Cliente'}
             <input value={r.iva.controparte} onChange={(e) => aggiornaIva({ controparte: e.target.value })} />
           </label>
+          </>)}
           <label>
             Imponibile
-            <CampoImporto value={r.iva.imponibile} onChange={(c) => aggiornaIva({ imponibile: c })} />
+            <CampoImporto value={r.iva.imponibile} disabled={r.iva.registro === 'corrispettivi'} onChange={(c) => aggiornaIva({ imponibile: c })} />
           </label>
           <label>
             Alq. %
@@ -223,7 +238,7 @@ function Maschera(props: {
           </label>
           <label>
             Imposta
-            <CampoImporto value={r.iva.imposta} onChange={(c) => aggiornaIva({ imposta: c })} />
+            <CampoImporto value={r.iva.imposta} disabled={r.iva.registro === 'corrispettivi'} onChange={(c) => aggiornaIva({ imposta: c })} />
           </label>
           <div className="totale">Totale documento <b>{euro(r.iva.imponibile + r.iva.imposta, true)}</b></div>
         </fieldset>

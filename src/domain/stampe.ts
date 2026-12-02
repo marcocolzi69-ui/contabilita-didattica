@@ -180,11 +180,34 @@ export function liquidazioneIva(registrazioni: Registrazione[], anno: number): R
   for (let mese = 1; mese <= 12; mese++) {
     const prefisso = `${anno}-${String(mese).padStart(2, '0')}`;
     const delMese = registrazioni.filter((r) => r.data.startsWith(prefisso) && r.iva);
-    const ivaVendite = delMese.filter((r) => r.iva!.registro === 'vendite').reduce((s, r) => s + r.iva!.imposta, 0);
+    const ivaVendite = delMese.filter((r) => r.iva!.registro !== 'acquisti').reduce((s, r) => s + r.iva!.imposta, 0);
     const ivaAcquisti = delMese.filter((r) => r.iva!.registro === 'acquisti').reduce((s, r) => s + r.iva!.imposta, 0);
     const saldo = ivaVendite - ivaAcquisti - credito;
     out.push({ mese, ivaVendite, ivaAcquisti, creditoPrecedente: credito, saldo });
     credito = saldo < 0 ? -saldo : 0;
   }
   return out;
+}
+
+export interface RigaCorrispettivi {
+  data: string;
+  lordo: Cents;
+  aliquota: number;
+  imponibile: Cents;
+  imposta: Cents;
+}
+
+/** Retail takings register: one line per day and rate, as the law requires. */
+export function registroCorrispettivi(registrazioni: Registrazione[]): RigaCorrispettivi[] {
+  const m = new Map<string, RigaCorrispettivi>();
+  for (const r of ordina(registrazioni)) {
+    if (r.iva?.registro !== 'corrispettivi') continue;
+    const k = `${r.data}|${r.iva.aliquota}`;
+    const t = m.get(k) ?? { data: r.data, lordo: 0, aliquota: r.iva.aliquota, imponibile: 0, imposta: 0 };
+    t.imponibile += r.iva.imponibile;
+    t.imposta += r.iva.imposta;
+    t.lordo = t.imponibile + t.imposta;
+    m.set(k, t);
+  }
+  return [...m.values()];
 }

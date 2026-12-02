@@ -22,6 +22,15 @@ export function esempio(): Registrazione[] {
       ],
     },
     {
+      id: 'e5', numero: 5, data: '2027-01-25', causale: 'CO', descrizione: 'Corrispettivi del giorno',
+      iva: { registro: 'corrispettivi', numeroDocumento: '', dataDocumento: '2027-01-25', controparte: '', imponibile: 50000, aliquota: 22, imposta: 11000 },
+      righe: [
+        { conto: 45, dare: 61000, avere: 0 },
+        { conto: 132, dare: 0, avere: 50000 },
+        { conto: 72, dare: 0, avere: 11000 },
+      ],
+    },
+    {
       id: 'e3', numero: 3, data: '2027-01-31', causale: 'PF', descrizione: 'Bonifico ad Alfa Srl',
       righe: [
         { conto: 67, dare: 122000, avere: 0 },

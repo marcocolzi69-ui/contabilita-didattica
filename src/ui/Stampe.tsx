@@ -3,7 +3,7 @@ import { PIANO_DEI_CONTI, trovaConto } from '../domain/conti';
 import { CAUSALI } from '../domain/causali';
 import { data as fData, euro, MESI } from '../domain/formato';
 import {
-  bilancioDiVerifica, libroGiornale, liquidazioneIva, mastrino, registroIva, riepilogoAliquote,
+  bilancioDiVerifica, libroGiornale, liquidazioneIva, mastrino, registroCorrispettivi, registroIva, riepilogoAliquote,
 } from '../domain/stampe';
 import type { Registrazione, Registro } from '../domain/types';
 import { CampoConto } from './campi';
@@ -195,13 +195,13 @@ export function Liquidazione({ regs }: { regs: Registrazione[] }) {
   const righe = liquidazioneIva(regs, anno);
   return (
     <section>
-      <Intestazione titolo="Liquidazione IVA mensile" sotto="Legge i registri: IVA vendite meno IVA acquisti, con il credito che passa al mese dopo." />
+      <Intestazione titolo="Liquidazione IVA mensile" sotto="Legge i registri: IVA su vendite e corrispettivi meno IVA acquisti, con il credito che passa al mese dopo." />
       <div className="filtri non-stampare">
         <label>Anno <input type="number" value={anno} onChange={(e) => setAnno(Number(e.target.value))} /></label>
       </div>
       <table className="griglia stampa">
         <thead>
-          <tr><th>Mese</th><th className="num">IVA vendite</th><th className="num">IVA acquisti</th><th className="num">Credito precedente</th><th className="num">Da versare</th><th className="num">A credito</th></tr>
+          <tr><th>Mese</th><th className="num">IVA vendite e corrispettivi</th><th className="num">IVA acquisti</th><th className="num">Credito precedente</th><th className="num">Da versare</th><th className="num">A credito</th></tr>
         </thead>
         <tbody>
           {righe.map((r) => (
@@ -254,6 +254,48 @@ export function Causali() {
           ))}
         </tbody>
       </table>
+    </section>
+  );
+}
+
+export function RegistroCorrispettivi({ regs }: { regs: Registrazione[] }) {
+  const righe = registroCorrispettivi(regs);
+  const riep = new Map<number, { lordo: number; imponibile: number; imposta: number }>();
+  for (const r of righe) {
+    const t = riep.get(r.aliquota) ?? { lordo: 0, imponibile: 0, imposta: 0 };
+    t.lordo += r.lordo; t.imponibile += r.imponibile; t.imposta += r.imposta;
+    riep.set(r.aliquota, t);
+  }
+  return (
+    <section>
+      <Intestazione titolo="Registro dei corrispettivi" sotto="Incassi giornalieri al dettaglio, per aliquota, con lo scorporo dell'IVA." />
+      <table className="griglia stampa">
+        <thead>
+          <tr><th>Data</th><th className="num">Corrispettivi lordi</th><th className="num">Alq.</th><th className="num">Imponibile</th><th className="num">Imposta</th></tr>
+        </thead>
+        <tbody>
+          {righe.length === 0 && <tr><td colSpan={5} className="vuoto">Nessun corrispettivo registrato. Usa la causale CO in prima nota.</td></tr>}
+          {righe.map((r, i) => (
+            <tr key={i}>
+              <td>{fData(r.data)}</td><td className="num">{euro(r.lordo, true)}</td><td className="num">{r.aliquota}%</td>
+              <td className="num">{euro(r.imponibile, true)}</td><td className="num">{euro(r.imposta, true)}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      {riep.size > 0 && (
+        <>
+          <h2>Riepilogo per aliquota</h2>
+          <table className="griglia stampa stretta">
+            <thead><tr><th className="num">Aliquota</th><th className="num">Lordo</th><th className="num">Imponibile</th><th className="num">Imposta</th></tr></thead>
+            <tbody>
+              {[...riep.entries()].sort((a, b) => b[0] - a[0]).map(([a, t]) => (
+                <tr key={a}><td className="num">{a}%</td><td className="num">{euro(t.lordo, true)}</td><td className="num">{euro(t.imponibile, true)}</td><td className="num">{euro(t.imposta, true)}</td></tr>
+              ))}
+            </tbody>
+          </table>
+        </>
+      )}
     </section>
   );
 }

@@ -27,6 +27,16 @@ export const CAUSALI: Causale[] = [
     ],
   },
   {
+    codice: 'CO',
+    descrizione: 'Corrispettivi giornalieri',
+    registro: 'corrispettivi',
+    righe: [
+      { ruolo: 'Incasso', conto: 45, sezione: 'D', importo: 'totale' },
+      { ruolo: 'Ricavo', conto: 132, sezione: 'A', importo: 'imponibile' },
+      { ruolo: 'IVA a debito', conto: 72, sezione: 'A', importo: 'imposta' },
+    ],
+  },
+  {
     codice: 'PF',
     descrizione: 'Pagamento fornitore',
     righe: [
@@ -84,6 +94,16 @@ export function trovaCausale(codice: string): Causale | undefined {
 
 export function impostaDa(imponibile: number, aliquota: number): number {
   return Math.round((imponibile * aliquota) / 100);
+}
+
+/**
+ * Split a VAT-inclusive retail takings amount into taxable base and VAT
+ * (scorporo). The base is rounded and the VAT is the remainder, so the two
+ * always add up to the gross amount.
+ */
+export function scorporo(lordo: number, aliquota: number): { imponibile: number; imposta: number } {
+  const imponibile = Math.round((lordo * 100) / (100 + aliquota));
+  return { imponibile, imposta: lordo - imponibile };
 }
 
 /** Build journal lines from a template and, for IVA documents, its amounts. */

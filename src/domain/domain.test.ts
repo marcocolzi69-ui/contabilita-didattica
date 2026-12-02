@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { PIANO_DEI_CONTI, quadrante, trovaConto } from './conti';
-import { impostaDa, righeDaCausale, trovaCausale } from './causali';
+import { impostaDa, righeDaCausale, scorporo, trovaCausale } from './causali';
 import { esempio } from './esempio';
 import { euro, parseEuro } from './formato';
 import {
-  bilancioDiVerifica, libroGiornale, liquidazioneIva, mastrino, quadratura, registroIva, riepilogoAliquote,
+  bilancioDiVerifica, libroGiornale, liquidazioneIva, mastrino, quadratura, registroCorrispettivi, registroIva, riepilogoAliquote,
 } from './stampe';
 
 describe('piano dei conti', () => {
@@ -60,12 +60,13 @@ describe('stampe', () => {
     const g = libroGiornale(regs);
     const last = g[g.length - 1];
     expect(last.progressivoDare).toBe(last.progressivoAvere);
-    expect(last.progressivoDare).toBe(122000 + 305000 + 122000 + 305000);
+    expect(last.progressivoDare).toBe(122000 + 305000 + 61000 + 122000 + 305000);
   });
 
   it('ledger gives the bank balance', () => {
     const m = mastrino(regs, 44);
     expect(m[m.length - 1].saldo).toBe(305000 - 122000);
+    expect(mastrino(regs, 45)[0].saldo).toBe(61000);
   });
 
   it('trial balance balances', () => {
@@ -81,7 +82,16 @@ describe('stampe', () => {
     expect(acq).toHaveLength(1);
     expect(riepilogoAliquote(acq)).toEqual([{ aliquota: 22, imponibile: 100000, imposta: 22000 }]);
     const liq = liquidazioneIva(regs, 2027);
-    expect(liq[0].saldo).toBe(55000 - 22000);
+    expect(liq[0].saldo).toBe(55000 + 11000 - 22000);
+  });
+
+  it('retail takings register and VAT extraction', () => {
+    expect(scorporo(61000, 22)).toEqual({ imponibile: 50000, imposta: 11000 });
+    const s = scorporo(10000, 22); // 100,00 lordo
+    expect(s.imponibile + s.imposta).toBe(10000);
+    expect(s).toEqual({ imponibile: 8197, imposta: 1803 });
+    const c = registroCorrispettivi(regs);
+    expect(c).toEqual([{ data: '2027-01-25', lordo: 61000, aliquota: 22, imponibile: 50000, imposta: 11000 }]);
   });
 
   it('VAT credit carries over to the next month', () => {

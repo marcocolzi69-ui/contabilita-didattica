@@ -2,12 +2,12 @@ import { useState } from 'react';
 import { esempio } from './domain/esempio';
 import { ElencoConti } from './ui/campi';
 import { PrimaNota } from './ui/PrimaNota';
-import { BilancioVerifica, Causali, LibroGiornale, Liquidazione, Mastrini, PianoConti, RegistroIva } from './ui/Stampe';
+import { BilancioVerifica, Causali, LibroGiornale, Liquidazione, Mastrini, PianoConti, RegistroCorrispettivi, RegistroIva } from './ui/Stampe';
 import { useRegistrazioni } from './ui/store';
 
 type Pagina =
   | 'home' | 'primanota' | 'giornale' | 'mastrini' | 'bilancio'
-  | 'ivaAcquisti' | 'ivaVendite' | 'liquidazione' | 'conti' | 'causali';
+  | 'ivaAcquisti' | 'ivaVendite' | 'corrispettivi' | 'liquidazione' | 'conti' | 'causali';
 
 const MENU: { area: string; voci: { id: Pagina; nome: string }[] }[] = [
   { area: 'Contabilità', voci: [
@@ -19,6 +19,7 @@ const MENU: { area: string; voci: { id: Pagina; nome: string }[] }[] = [
   { area: 'IVA', voci: [
     { id: 'ivaAcquisti', nome: 'Registro IVA acquisti' },
     { id: 'ivaVendite', nome: 'Registro IVA vendite' },
+    { id: 'corrispettivi', nome: 'Registro corrispettivi' },
     { id: 'liquidazione', nome: 'Liquidazione IVA' },
   ] },
   { area: 'Archivi', voci: [
@@ -66,7 +67,7 @@ export function App() {
               <h1>Contabilità</h1>
               <p className="aiuto">Prototipo per provare la prima nota e le stampe. I dati restano in questo browser.</p>
               <div className="preferiti">
-                {(['primanota', 'giornale', 'mastrini', 'bilancio', 'ivaAcquisti', 'ivaVendite', 'liquidazione', 'conti'] as Pagina[]).map((p) => (
+                {(['primanota', 'giornale', 'mastrini', 'bilancio', 'ivaAcquisti', 'ivaVendite', 'corrispettivi', 'liquidazione', 'conti'] as Pagina[]).map((p) => (
                   <button key={p} className="preferito" onClick={() => vai(p)}>{nomeDi(p)}</button>
                 ))}
               </div>
@@ -82,6 +83,7 @@ export function App() {
           {pagina === 'bilancio' && <BilancioVerifica regs={regs} />}
           {pagina === 'ivaAcquisti' && <RegistroIva regs={regs} registro="acquisti" />}
           {pagina === 'ivaVendite' && <RegistroIva regs={regs} registro="vendite" />}
+          {pagina === 'corrispettivi' && <RegistroCorrispettivi regs={regs} />}
           {pagina === 'liquidazione' && <Liquidazione regs={regs} />}
           {pagina === 'conti' && <PianoConti />}
           {pagina === 'causali' && <Causali />}
