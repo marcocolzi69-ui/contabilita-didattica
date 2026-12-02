@@ -33,3 +33,23 @@ export const MESI = [
   'Gennaio', 'Febbraio', 'Marzo', 'Aprile', 'Maggio', 'Giugno',
   'Luglio', 'Agosto', 'Settembre', 'Ottobre', 'Novembre', 'Dicembre',
 ];
+
+/** ISO timestamp -> "15/03/2026 18:30" in the browser's time zone. */
+export function dataOra(iso: string | null | undefined): string {
+  if (!iso) return '';
+  const d = new Date(iso);
+  const p = (n: number) => String(n).padStart(2, '0');
+  return `${p(d.getDate())}/${p(d.getMonth() + 1)}/${d.getFullYear()} ${p(d.getHours())}:${p(d.getMinutes())}`;
+}
+
+/** ISO timestamp -> value for <input type="datetime-local">. */
+export function perCampoDataOra(iso: string | null | undefined): string {
+  if (!iso) return '';
+  const d = new Date(iso);
+  return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+}
+
+/** <input type="datetime-local"> value -> ISO timestamp, or null when empty. */
+export function daCampoDataOra(v: string): string | null {
+  return v ? new Date(v).toISOString() : null;
+}

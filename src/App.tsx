@@ -5,12 +5,14 @@ import { PrimaNota } from './ui/PrimaNota';
 import { BilancioVerifica, Causali, LibroGiornale, Liquidazione, Mastrini, PianoConti, RegistroCorrispettivi, RegistroIva } from './ui/Stampe';
 import { Accesso, useSessione, type Profilo } from './ui/Accesso';
 import { Classi } from './ui/Classi';
+import { Esercizi } from './ui/Esercizi';
+import { MieiEsercizi } from './ui/MieiEsercizi';
 import { useRegistrazioni, type StatoSalvataggio } from './ui/store';
 import { supabase } from './lib/supabase';
 
 type Pagina =
   | 'home' | 'primanota' | 'giornale' | 'mastrini' | 'bilancio'
-  | 'ivaAcquisti' | 'ivaVendite' | 'corrispettivi' | 'liquidazione' | 'conti' | 'causali' | 'classi';
+  | 'ivaAcquisti' | 'ivaVendite' | 'corrispettivi' | 'liquidazione' | 'conti' | 'causali' | 'classi' | 'esercizi' | 'mieiEsercizi';
 
 const MENU: { area: string; voci: { id: Pagina; nome: string }[] }[] = [
   { area: 'Contabilità', voci: [
@@ -31,9 +33,13 @@ const MENU: { area: string; voci: { id: Pagina; nome: string }[] }[] = [
   ] },
 ];
 
-const MENU_DOCENTE = { area: 'Docente', voci: [{ id: 'classi' as Pagina, nome: 'Classi e studenti' }] };
+const MENU_DOCENTE = { area: 'Docente', voci: [
+  { id: 'esercizi' as Pagina, nome: 'Esercizi e consegne' },
+  { id: 'classi' as Pagina, nome: 'Classi e studenti' },
+] };
+const MENU_STUDENTE = { area: 'Esercizi', voci: [{ id: 'mieiEsercizi' as Pagina, nome: 'I miei esercizi' }] };
 
-const nomeDi = (p: Pagina) => [...MENU, MENU_DOCENTE].flatMap((m) => m.voci).find((v) => v.id === p)?.nome ?? 'Home';
+const nomeDi = (p: Pagina) => [...MENU, MENU_DOCENTE, MENU_STUDENTE].flatMap((m) => m.voci).find((v) => v.id === p)?.nome ?? 'Home';
 
 const TESTO_SALVATAGGIO: Record<StatoSalvataggio, string> = {
   locale: 'Dati salvati solo su questo computer',
@@ -69,7 +75,7 @@ export function Radice() {
 export function App({ profilo, onEsci }: { profilo: Profilo | null; onEsci: () => void }) {
   const [regs, setRegs, salvataggio] = useRegistrazioni(profilo?.id ?? null);
   const docente = profilo?.ruolo === 'docente';
-  const menu = docente ? [...MENU, MENU_DOCENTE] : MENU;
+  const menu = docente ? [MENU_DOCENTE, ...MENU] : profilo ? [MENU_STUDENTE, ...MENU] : MENU;
   const [pagina, setPagina] = useState<Pagina>('home');
   const [menuAperto, setMenuAperto] = useState(false);
 
@@ -111,6 +117,8 @@ export function App({ profilo, onEsci }: { profilo: Profilo | null; onEsci: () =
                   : 'Stai provando senza account: le registrazioni restano solo su questo computer.'}
               </p>
               <div className="preferiti">
+                {docente && <button className="preferito evidenza" onClick={() => vai('esercizi')}>Esercizi e consegne</button>}
+                {profilo && !docente && <button className="preferito evidenza" onClick={() => vai('mieiEsercizi')}>I miei esercizi</button>}
                 {(['primanota', 'giornale', 'mastrini', 'bilancio', 'ivaAcquisti', 'ivaVendite', 'corrispettivi', 'liquidazione', 'conti'] as Pagina[]).map((p) => (
                   <button key={p} className="preferito" onClick={() => vai(p)}>{nomeDi(p)}</button>
                 ))}
@@ -132,6 +140,8 @@ export function App({ profilo, onEsci }: { profilo: Profilo | null; onEsci: () =
           {pagina === 'conti' && <PianoConti />}
           {pagina === 'causali' && <Causali />}
           {pagina === 'classi' && docente && profilo && <Classi docenteId={profilo.id} />}
+          {pagina === 'esercizi' && docente && profilo && <Esercizi docenteId={profilo.id} />}
+          {pagina === 'mieiEsercizi' && profilo && !docente && <MieiEsercizi studenteId={profilo.id} />}
         </main>
       </div>
       <footer className="stato non-stampare">Contabilità didattica · {regs.length} registrazioni · F3 inserimento · F10 conferma · F9 abbandona</footer>

@@ -130,3 +130,59 @@ h2 { font-size: 17px; margin: 22px 0 8px; }
 .codice { font-family: ui-monospace, monospace; background: var(--accento-chiaro); color: var(--accento); padding: 2px 8px; border-radius: 3px; font-size: 15px; margin-left: 8px; }
 @media (max-width: 760px) { .utente { display: none; } }
 .reimposta input { padding: 3px 6px; border: 1px solid var(--bordo); border-radius: 3px; margin-right: 4px; }
+
+/* exercises */
+.tasti.sinistra { justify-content: flex-start; margin: 12px 0; }
+.tasto.carica { display: inline-flex; align-items: center; }
+.piccolo.grande { padding: 8px 14px; background: var(--carta); }
+.allinea { align-self: center; }
+.preferito.evidenza { border-left-color: var(--accento); font-weight: 600; }
+.blocchi { display: flex; flex-direction: column; gap: 12px; max-width: 1000px; }
+.blocco { background: var(--carta); border: 1px solid var(--bordo); border-radius: 4px; padding: 12px 16px; }
+.blocco h3 { margin: 0 0 8px; font-size: 16px; }
+.blocco-testo { background: transparent; border-style: dashed; }
+.testo-blocco p { margin: 0 0 8px; white-space: pre-wrap; }
+.blocco.modifica { display: flex; flex-direction: column; gap: 8px; margin-bottom: 12px; max-width: 1000px; }
+.blocco.modifica textarea, .blocco.modifica .titolo-caso { width: 100%; padding: 6px 8px; border: 1px solid var(--bordo); border-radius: 3px; font: inherit; }
+.blocco.modifica .titolo-caso { font-weight: 600; }
+.blocco-testa { display: flex; align-items: center; gap: 8px; }
+.opzione-modifica { display: flex; align-items: center; gap: 8px; }
+.opzione-modifica label { display: flex; align-items: center; gap: 4px; white-space: nowrap; }
+.opzione-modifica input:not([type]) { flex: 1; padding: 5px 8px; border: 1px solid var(--bordo); border-radius: 3px; }
+.riga-azioni { display: flex; gap: 12px; align-items: center; font-size: 13px; }
+.numero { width: 60px; padding: 3px 6px; border: 1px solid var(--bordo); border-radius: 3px; }
+.soluzione-box { background: #f3faf4; border: 1px solid #bfdcc4; border-radius: 4px; padding: 8px 10px; display: flex; flex-direction: column; gap: 6px; }
+.opzioni { display: flex; flex-direction: column; gap: 6px; }
+.opzione { display: flex; gap: 8px; align-items: baseline; cursor: pointer; }
+.caso-griglia { display: flex; flex-direction: column; gap: 6px; align-items: flex-start; }
+.caso-griglia .griglia { width: 100%; }
+.caso-griglia select, .caso-data input { padding: 4px 6px; border: 1px solid var(--bordo); border-radius: 3px; }
+.caso-griglia .conto { width: 100%; min-width: 220px; padding: 4px 6px; border: 1px solid var(--bordo); border-radius: 3px; }
+.caso-griglia .importo { width: 110px; text-align: right; padding: 4px 6px; border: 1px solid var(--bordo); border-radius: 3px; }
+.caso-data { font-size: 13px; color: var(--tenue); display: flex; gap: 8px; align-items: center; }
+.bollino { display: inline-block; font-size: 12px; font-weight: 600; padding: 2px 8px; border-radius: 10px; margin-left: 8px; vertical-align: 2px; }
+.b-giusto { background: #dff3e4; color: #1e6b34; }
+.b-quasi { background: #fff3cd; color: #7a5a00; }
+.b-errato { background: #fde2df; color: #9b2c1f; }
+.b-vuoto { background: #eee; color: #555; }
+td.giusto, li.giusto, span.giusto { background: #dff3e4; }
+td.quasi, span.quasi { background: #fff3cd; }
+td.sbagliato, li.sbagliato, span.sbagliato { background: #fde2df; }
+.legenda span { padding: 0 6px; border-radius: 3px; }
+.griglia.esito .soluzione { color: var(--tenue); font-size: 13px; }
+.griglia.esito tr.mancante td:first-child { background: #fde2df; font-style: italic; }
+.opzioni-esito { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 4px; }
+.opzioni-esito li { padding: 4px 8px; border-radius: 3px; }
+.punteggio { font-size: 16px; }
+.giudizio, .assegna { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end; background: var(--carta); border: 1px solid var(--bordo); border-radius: 4px; padding: 12px 14px; margin: 12px 0; max-width: 1000px; }
+.assegna { flex-direction: column; align-items: stretch; margin-top: 24px; }
+.assegna h2 { margin: 0; font-size: 17px; }
+.giudizio label, .assegna label { display: flex; flex-direction: column; font-size: 12px; color: var(--tenue); gap: 3px; }
+.giudizio label.largo { flex: 1; min-width: 220px; }
+.giudizio select, .giudizio input, .giudizio textarea, .assegna select, .assegna input { padding: 6px 8px; border: 1px solid var(--bordo); border-radius: 3px; font: inherit; color: var(--testo); }
+.giudizio-studente { background: var(--accento-chiaro); border-left: 5px solid var(--accento); padding: 10px 14px; border-radius: 3px; margin-bottom: 12px; max-width: 1000px; }
+.giudizio-studente b { text-transform: capitalize; }
+.giudizio-studente p { margin: 6px 0 0; }
+@media (max-width: 760px) {
+  .caso-griglia .griglia, .griglia.esito { display: block; overflow-x: auto; }
+}
