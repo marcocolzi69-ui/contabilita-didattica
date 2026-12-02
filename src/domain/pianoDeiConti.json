@@ -1,0 +1,1027 @@
+[
+{
+"codice": 1,
+"nome": "Impianti e macchinari",
+"natura": "ECO"
+},
+{
+"codice": 2,
+"nome": "Attrezzature industriali e commerciali",
+"natura": "ECO"
+},
+{
+"codice": 3,
+"nome": "Macchine d'ufficio",
+"natura": "ECO"
+},
+{
+"codice": 4,
+"nome": "Arredamento",
+"natura": "ECO"
+},
+{
+"codice": 5,
+"nome": "Automezzi",
+"natura": "ECO"
+},
+{
+"codice": 6,
+"nome": "Brevetti e diritti di utilizzazione",
+"natura": "ECO"
+},
+{
+"codice": 7,
+"nome": "Costi di impianto e ampliamento",
+"natura": "ECO"
+},
+{
+"codice": 8,
+"nome": "Software",
+"natura": "ECO"
+},
+{
+"codice": 9,
+"nome": "Avviamento",
+"natura": "ECO"
+},
+{
+"codice": 10,
+"nome": "Migliorie su beni di terzi",
+"natura": "ECO"
+},
+{
+"codice": 11,
+"nome": "Diritto d'uso",
+"natura": "ECO"
+},
+{
+"codice": 12,
+"nome": "Fondo ammortamento fabbricati",
+"natura": "RET"
+},
+{
+"codice": 13,
+"nome": "Fondo ammortamento impianti e macchinari",
+"natura": "RET"
+},
+{
+"codice": 14,
+"nome": "Fondo ammortamento attrezzature",
+"natura": "RET"
+},
+{
+"codice": 15,
+"nome": "Fondo ammortamento macchine d'ufficio",
+"natura": "RET"
+},
+{
+"codice": 16,
+"nome": "Fondo ammortamento arredamento",
+"natura": "RET"
+},
+{
+"codice": 17,
+"nome": "Fondo ammortamento automezzi",
+"natura": "RET"
+},
+{
+"codice": 18,
+"nome": "Fondo ammortamento brevetti",
+"natura": "RET"
+},
+{
+"codice": 19,
+"nome": "Fondo ammortamento costi di impianto",
+"natura": "RET"
+},
+{
+"codice": 20,
+"nome": "Fondo ammortamento software",
+"natura": "RET"
+},
+{
+"codice": 21,
+"nome": "Fondo ammortamento diritto d'uso",
+"natura": "RET"
+},
+{
+"codice": 22,
+"nome": "Merci",
+"natura": "ECO"
+},
+{
+"codice": 23,
+"nome": "Materie prime",
+"natura": "ECO"
+},
+{
+"codice": 24,
+"nome": "Prodotti finiti",
+"natura": "ECO"
+},
+{
+"codice": 25,
+"nome": "Lavori in corso su ordinazione",
+"natura": "ECO"
+},
+{
+"codice": 26,
+"nome": "Materiali di consumo",
+"natura": "ECO"
+},
+{
+"codice": 27,
+"nome": "Crediti v/clienti",
+"natura": "FIN"
+},
+{
+"codice": 28,
+"nome": "Crediti insoluti",
+"natura": "FIN"
+},
+{
+"codice": 29,
+"nome": "Crediti v/clienti dubbia esigibilità",
+"natura": "FIN"
+},
+{
+"codice": 30,
+"nome": "Cambiali attive",
+"natura": "FIN"
+},
+{
+"codice": 31,
+"nome": "Fatture da emettere",
+"natura": "FIN"
+},
+{
+"codice": 32,
+"nome": "Crediti per cauzioni",
+"natura": "FIN"
+},
+{
+"codice": 33,
+"nome": "Personale c/anticipi",
+"natura": "FIN"
+},
+{
+"codice": 34,
+"nome": "Crediti v/INAIL",
+"natura": "FIN"
+},
+{
+"codice": 35,
+"nome": "Crediti per IRES",
+"natura": "FIN"
+},
+{
+"codice": 36,
+"nome": "Credito IRPEF da 730",
+"natura": "FIN"
+},
+{
+"codice": 37,
+"nome": "Crediti per imposte anticipate",
+"natura": "FIN"
+},
+{
+"codice": 38,
+"nome": "Crediti per contributi da ricevere",
+"natura": "FIN"
+},
+{
+"codice": 39,
+"nome": "Fornitori c/anticipi",
+"natura": "FIN"
+},
+{
+"codice": 40,
+"nome": "Iva ns/credito",
+"natura": "FIN"
+},
+{
+"codice": 41,
+"nome": "Erario c/acconti imposte",
+"natura": "FIN"
+},
+{
+"codice": 42,
+"nome": "Ratei attivi",
+"natura": "FIN"
+},
+{
+"codice": 43,
+"nome": "Risconti attivi",
+"natura": "ECO"
+},
+{
+"codice": 44,
+"nome": "Banca X c/c",
+"natura": "FIN"
+},
+{
+"codice": 45,
+"nome": "Denaro in cassa",
+"natura": "FIN"
+},
+{
+"codice": 46,
+"nome": "Assegni",
+"natura": "FIN"
+},
+{
+"codice": 47,
+"nome": "Valori bollati",
+"natura": "FIN"
+},
+{
+"codice": 48,
+"nome": "Titoli di Stato",
+"natura": "FIN"
+},
+{
+"codice": 49,
+"nome": "Partecipazioni",
+"natura": "ECO"
+},
+{
+"codice": 50,
+"nome": "Capitale Sociale",
+"natura": "ECO"
+},
+{
+"codice": 51,
+"nome": "Prelevamenti titolare",
+"natura": "ECO"
+},
+{
+"codice": 52,
+"nome": "Riserva legale",
+"natura": "ECO"
+},
+{
+"codice": 53,
+"nome": "Riserva sovrapprezzo azioni",
+"natura": "ECO"
+},
+{
+"codice": 54,
+"nome": "Riserva statutaria",
+"natura": "ECO"
+},
+{
+"codice": 55,
+"nome": "Riserva per versamenti in conto capitale",
+"natura": "ECO"
+},
+{
+"codice": 56,
+"nome": "Versamenti in conto futuro aumento di capitale",
+"natura": "ECO"
+},
+{
+"codice": 57,
+"nome": "Versamenti in conto aumento di capitale",
+"natura": "ECO"
+},
+{
+"codice": 58,
+"nome": "Utile d'esercizio",
+"natura": "ECO"
+},
+{
+"codice": 59,
+"nome": "Perdita d'esercizio",
+"natura": "ECO"
+},
+{
+"codice": 60,
+"nome": "Fondo svalutazione crediti",
+"natura": "RET"
+},
+{
+"codice": 61,
+"nome": "Fondo TFR",
+"natura": "FIN"
+},
+{
+"codice": 62,
+"nome": "Fondo responsabilità civile",
+"natura": "FIN"
+},
+{
+"codice": 63,
+"nome": "Fondo rischi e oneri",
+"natura": "FIN"
+},
+{
+"codice": 64,
+"nome": "Fondo imposte differite",
+"natura": "FIN"
+},
+{
+"codice": 65,
+"nome": "Mutui passivi",
+"natura": "FIN"
+},
+{
+"codice": 66,
+"nome": "Finanziamenti v/banche",
+"natura": "FIN"
+},
+{
+"codice": 67,
+"nome": "Debiti v/fornitori",
+"natura": "FIN"
+},
+{
+"codice": 68,
+"nome": "Cambiali passive",
+"natura": "FIN"
+},
+{
+"codice": 69,
+"nome": "Fatture da ricevere",
+"natura": "FIN"
+},
+{
+"codice": 70,
+"nome": "Clienti c/anticipi",
+"natura": "FIN"
+},
+{
+"codice": 71,
+"nome": "Clienti c/premi da liquidare",
+"natura": "FIN"
+},
+{
+"codice": 72,
+"nome": "Iva ns/debito",
+"natura": "FIN"
+},
+{
+"codice": 73,
+"nome": "Erario c/ritenute operate",
+"natura": "FIN"
+},
+{
+"codice": 74,
+"nome": "Istituti previdenziali",
+"natura": "FIN"
+},
+{
+"codice": 75,
+"nome": "Personale c/retribuzioni",
+"natura": "FIN"
+},
+{
+"codice": 76,
+"nome": "Debiti Diversi",
+"natura": "FIN"
+},
+{
+"codice": 77,
+"nome": "Banca X c/c (scoperto)",
+"natura": "FIN"
+},
+{
+"codice": 78,
+"nome": "Banca X c/anticipi su fatture",
+"natura": "FIN"
+},
+{
+"codice": 79,
+"nome": "Banca X c/riba sbf",
+"natura": "FIN"
+},
+{
+"codice": 80,
+"nome": "Ratei passivi",
+"natura": "FIN"
+},
+{
+"codice": 81,
+"nome": "Risconti passivi",
+"natura": "ECO"
+},
+{
+"codice": 82,
+"nome": "Merci c/acquisti",
+"natura": "ECO"
+},
+{
+"codice": 83,
+"nome": "Materie prime c/acquisti",
+"natura": "ECO"
+},
+{
+"codice": 84,
+"nome": "Materiali di consumo c/acquisti",
+"natura": "ECO"
+},
+{
+"codice": 85,
+"nome": "Spese di trasporto",
+"natura": "ECO"
+},
+{
+"codice": 86,
+"nome": "Dazi doganali",
+"natura": "ECO"
+},
+{
+"codice": 88,
+"nome": "Spese di viaggio",
+"natura": "ECO"
+},
+{
+"codice": 89,
+"nome": "Costi per energia",
+"natura": "ECO"
+},
+{
+"codice": 90,
+"nome": "Spese telefoniche",
+"natura": "ECO"
+},
+{
+"codice": 91,
+"nome": "Premi di assicurazione",
+"natura": "ECO"
+},
+{
+"codice": 92,
+"nome": "Consulenze e collaborazioni",
+"natura": "ECO"
+},
+{
+"codice": 93,
+"nome": "Costi per servizi",
+"natura": "ECO"
+},
+{
+"codice": 94,
+"nome": "Canoni di leasing",
+"natura": "ECO"
+},
+{
+"codice": 95,
+"nome": "Indennità agenti",
+"natura": "ECO"
+},
+{
+"codice": 96,
+"nome": "Manutenzioni e riparazioni",
+"natura": "ECO"
+},
+{
+"codice": 97,
+"nome": "Fitti passivi",
+"natura": "ECO"
+},
+{
+"codice": 98,
+"nome": "Salari e stipendi",
+"natura": "ECO"
+},
+{
+"codice": 99,
+"nome": "Oneri sociali",
+"natura": "ECO"
+},
+{
+"codice": 100,
+"nome": "Quota TFR",
+"natura": "ECO"
+},
+{
+"codice": 101,
+"nome": "Ammortamento fabbricati",
+"natura": "ECO"
+},
+{
+"codice": 102,
+"nome": "Ammortamento impianti e macchinari",
+"natura": "ECO"
+},
+{
+"codice": 103,
+"nome": "Ammortamento attrezzature",
+"natura": "ECO"
+},
+{
+"codice": 104,
+"nome": "Ammortamento macchine d'ufficio",
+"natura": "ECO"
+},
+{
+"codice": 105,
+"nome": "Ammortamento arredamento",
+"natura": "ECO"
+},
+{
+"codice": 106,
+"nome": "Ammortamento automezzi",
+"natura": "ECO"
+},
+{
+"codice": 107,
+"nome": "Ammortamento brevetti",
+"natura": "ECO"
+},
+{
+"codice": 108,
+"nome": "Ammortamento costi di impianto",
+"natura": "ECO"
+},
+{
+"codice": 109,
+"nome": "Ammortamento software",
+"natura": "ECO"
+},
+{
+"codice": 110,
+"nome": "Ammortamento diritto d'uso",
+"natura": "ECO"
+},
+{
+"codice": 111,
+"nome": "Svalutazione crediti",
+"natura": "ECO"
+},
+{
+"codice": 112,
+"nome": "Svalutazione immobilizzazioni immateriali",
+"natura": "ECO"
+},
+{
+"codice": 113,
+"nome": "Perdite su crediti",
+"natura": "ECO"
+},
+{
+"codice": 114,
+"nome": "Accantonamento per rischi",
+"natura": "ECO"
+},
+{
+"codice": 115,
+"nome": "Interessi passivi bancari",
+"natura": "ECO"
+},
+{
+"codice": 116,
+"nome": "Interessi passivi su mutui",
+"natura": "ECO"
+},
+{
+"codice": 117,
+"nome": "Interessi passivi diversi",
+"natura": "ECO"
+},
+{
+"codice": 118,
+"nome": "Perdite su cambi",
+"natura": "ECO"
+},
+{
+"codice": 119,
+"nome": "Sanzioni fiscali indeducibili",
+"natura": "ECO"
+},
+{
+"codice": 120,
+"nome": "Sconti passivi",
+"natura": "ECO"
+},
+{
+"codice": 121,
+"nome": "Resi su vendite",
+"natura": "ECO"
+},
+{
+"codice": 122,
+"nome": "Ribassi e abbuoni passivi",
+"natura": "ECO"
+},
+{
+"codice": 123,
+"nome": "Premi su vendite",
+"natura": "ECO"
+},
+{
+"codice": 124,
+"nome": "Oneri bancari e commissioni",
+"natura": "ECO"
+},
+{
+"codice": 125,
+"nome": "Minusvalenze ordinarie",
+"natura": "ECO"
+},
+{
+"codice": 126,
+"nome": "Sopravvenienze passive",
+"natura": "ECO"
+},
+{
+"codice": 127,
+"nome": "Insussistenze passive",
+"natura": "ECO"
+},
+{
+"codice": 128,
+"nome": "Oneri diversi di gestione",
+"natura": "ECO"
+},
+{
+"codice": 129,
+"nome": "Imposte dell'esercizio",
+"natura": "ECO"
+},
+{
+"codice": 130,
+"nome": "Imposte anticipate",
+"natura": "ECO"
+},
+{
+"codice": 131,
+"nome": "Imposte differite",
+"natura": "ECO"
+},
+{
+"codice": 132,
+"nome": "Merci c/vendite",
+"natura": "ECO"
+},
+{
+"codice": 133,
+"nome": "Prodotti finiti c/vendite",
+"natura": "ECO"
+},
+{
+"codice": 134,
+"nome": "Ricavi per prestazioni di servizi",
+"natura": "ECO"
+},
+{
+"codice": 135,
+"nome": "Corrispettivi lordi",
+"natura": "ECO"
+},
+{
+"codice": 136,
+"nome": "Contributi in conto esercizio",
+"natura": "ECO"
+},
+{
+"codice": 137,
+"nome": "Ricavi (Indennizzi)",
+"natura": "ECO"
+},
+{
+"codice": 138,
+"nome": "Resi su acquisti",
+"natura": "ECO"
+},
+{
+"codice": 139,
+"nome": "Ribassi e abbuoni attivi",
+"natura": "ECO"
+},
+{
+"codice": 140,
+"nome": "Fitti attivi",
+"natura": "ECO"
+},
+{
+"codice": 141,
+"nome": "Interessi attivi bancari",
+"natura": "ECO"
+},
+{
+"codice": 142,
+"nome": "Interessi attivi su titoli",
+"natura": "ECO"
+},
+{
+"codice": 143,
+"nome": "Interessi attivi v/clienti",
+"natura": "ECO"
+},
+{
+"codice": 144,
+"nome": "Utili su cambi",
+"natura": "ECO"
+},
+{
+"codice": 145,
+"nome": "Sconti attivi",
+"natura": "ECO"
+},
+{
+"codice": 146,
+"nome": "Plusvalenze ordinarie",
+"natura": "ECO"
+},
+{
+"codice": 147,
+"nome": "Sopravvenienze attive",
+"natura": "ECO"
+},
+{
+"codice": 148,
+"nome": "Insussistenze attive",
+"natura": "ECO"
+},
+{
+"codice": 149,
+"nome": "Bilancio di Apertura",
+"natura": "NEU"
+},
+{
+"codice": 150,
+"nome": "Conto di Risultato Economico",
+"natura": "NEU"
+},
+{
+"codice": 151,
+"nome": "Stato Patrimoniale Finale",
+"natura": "NEU"
+},
+{
+"codice": 152,
+"nome": "Erario c/Iva",
+"natura": "FIN"
+},
+{
+"codice": 153,
+"nome": "Soci c/sottoscrizione",
+"natura": "FIN"
+},
+{
+"codice": 154,
+"nome": "Crediti v/soci per versamenti ancora dovuti",
+"natura": "FIN"
+},
+{
+"codice": 155,
+"nome": "Crediti v/soci per versamenti richiamati",
+"natura": "FIN"
+},
+{
+"codice": 156,
+"nome": "Banca X c/c vincolato",
+"natura": "FIN"
+},
+{
+"codice": 157,
+"nome": "Spese di cancelleria",
+"natura": "ECO"
+},
+{
+"codice": 158,
+"nome": "Spese per valori bollati",
+"natura": "ECO"
+},
+{
+"codice": 159,
+"nome": "Spese per servizi di pulizia",
+"natura": "ECO"
+},
+{
+"codice": 160,
+"nome": "Canoni software",
+"natura": "ECO"
+},
+{
+"codice": 161,
+"nome": "Spese per libri e riviste",
+"natura": "ECO"
+},
+{
+"codice": 162,
+"nome": "Erario c/Iva Split Payment",
+"natura": "FIN"
+},
+{
+"codice": 163,
+"nome": "Rimborsi spese di vendita",
+"natura": "ECO"
+},
+{
+"codice": 164,
+"nome": "Rimborsi spese di imballaggio",
+"natura": "ECO"
+},
+{
+"codice": 165,
+"nome": "Effetti all'incasso",
+"natura": "FIN"
+},
+{
+"codice": 166,
+"nome": "Effetti allo sconto",
+"natura": "FIN"
+},
+{
+"codice": 167,
+"nome": "Debiti v/sindacati",
+"natura": "FIN"
+},
+{
+"codice": 168,
+"nome": "Arrotondamenti passivi",
+"natura": "ECO"
+},
+{
+"codice": 169,
+"nome": "Arrotondamenti attivi",
+"natura": "ECO"
+},
+{
+"codice": 170,
+"nome": "Spese di istruttoria",
+"natura": "ECO"
+},
+{
+"codice": 171,
+"nome": "Variazione rimanenze merci",
+"natura": "ECO"
+},
+{
+"codice": 172,
+"nome": "Variazione rimanenze materie prime",
+"natura": "ECO"
+},
+{
+"codice": 173,
+"nome": "Variazione rimanenze materiali di consumo",
+"natura": "ECO"
+},
+{
+"codice": 174,
+"nome": "Variazione rimanenze prodotti finiti",
+"natura": "ECO"
+},
+{
+"codice": 175,
+"nome": "Variazione lavori in corso su ordinazione",
+"natura": "ECO"
+},
+{
+"codice": 176,
+"nome": "Incrementi di immobilizzazioni per lavori interni",
+"natura": "ECO"
+},
+{
+"codice": 177,
+"nome": "Spese di pubblicità",
+"natura": "ECO"
+},
+{
+"codice": 178,
+"nome": "Omaggi a clienti",
+"natura": "ECO"
+},
+{
+"codice": 179,
+"nome": "Spese di rappresentanza",
+"natura": "ECO"
+},
+{
+"codice": 180,
+"nome": "Carburanti",
+"natura": "ECO"
+},
+{
+"codice": 181,
+"nome": "Terreni",
+"natura": "ECO"
+},
+{
+"codice": 182,
+"nome": "Fabbricati",
+"natura": "ECO"
+},
+{
+"codice": 183,
+"nome": "IMU e altri tributi locali",
+"natura": "ECO"
+},
+{
+"codice": 184,
+"nome": "Debiti tributari",
+"natura": "FIN"
+},
+{
+"codice": 185,
+"nome": "Spese di formazione",
+"natura": "ECO"
+},
+{
+"codice": 186,
+"nome": "Costi di ricerca",
+"natura": "ECO"
+},
+{
+"codice": 187,
+"nome": "Debiti per cauzioni",
+"natura": "FIN"
+},
+{
+"codice": 188,
+"nome": "Debiti v/finanziarie",
+"natura": "FIN"
+},
+{
+"codice": 189,
+"nome": "Debito per leasing",
+"natura": "FIN"
+},
+{
+"codice": 190,
+"nome": "Debiti v/soci per finanziamenti",
+"natura": "FIN"
+},
+{
+"codice": 191,
+"nome": "Debiti v/INAIL",
+"natura": "FIN"
+},
+{
+"codice": 192,
+"nome": "Debiti v/fondi pensione",
+"natura": "FIN"
+},
+{
+"codice": 193,
+"nome": "Debiti v/Fondo Tesoreria INPS",
+"natura": "FIN"
+},
+{
+"codice": 194,
+"nome": "Debiti v/Cassa Edile",
+"natura": "FIN"
+},
+{
+"codice": 195,
+"nome": "Debiti v/Enasarco",
+"natura": "FIN"
+},
+{
+"codice": 196,
+"nome": "Immobilizzazioni in corso e acconti",
+"natura": "ECO"
+},
+{
+"codice": 197,
+"nome": "Beni strumentali di costo unitario fino a 516,46 €",
+"natura": "ECO"
+},
+{
+"codice": 198,
+"nome": "Banca X c/sconto effetti",
+"natura": "FIN"
+},
+{
+"codice": 199,
+"nome": "Debiti v/banche per interessi",
+"natura": "FIN"
+},
+{
+"codice": 200,
+"nome": "Utili portati a nuovo",
+"natura": "ECO"
+},
+{
+"codice": 201,
+"nome": "Crediti per IRAP",
+"natura": "FIN"
+},
+{
+"codice": 202,
+"nome": "Provvigioni passive",
+"natura": "ECO"
+},
+{
+"codice": 203,
+"nome": "Contributi Enasarco",
+"natura": "ECO"
+},
+{
+"codice": 204,
+"nome": "Debiti v/soci per dividendi",
+"natura": "FIN"
+},
+{
+"codice": 205,
+"nome": "Conto transitorio importazioni",
+"natura": "FIN"
+},
+{
+"codice": 206,
+"nome": "Ricavi per autoconsumo",
+"natura": "ECO"
+}
+]

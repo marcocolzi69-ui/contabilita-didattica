@@ -1,0 +1,259 @@
+import { useState } from 'react';
+import { PIANO_DEI_CONTI, trovaConto } from '../domain/conti';
+import { CAUSALI } from '../domain/causali';
+import { data as fData, euro, MESI } from '../domain/formato';
+import {
+  bilancioDiVerifica, libroGiornale, liquidazioneIva, mastrino, registroIva, riepilogoAliquote,
+} from '../domain/stampe';
+import type { Registrazione, Registro } from '../domain/types';
+import { CampoConto } from './campi';
+
+function Intestazione({ titolo, sotto }: { titolo: string; sotto?: string }) {
+  return (
+    <div className="intestazione-stampa">
+      <h1>{titolo}</h1>
+      {sotto && <p className="aiuto">{sotto}</p>}
+      <button className="tasto secondario non-stampare" onClick={() => window.print()}>Stampa / PDF</button>
+    </div>
+  );
+}
+
+export function LibroGiornale({ regs }: { regs: Registrazione[] }) {
+  const righe = libroGiornale(regs);
+  let ultimo = -1;
+  return (
+    <section>
+      <Intestazione titolo="Libro giornale" sotto="Scritture in ordine di data, con totali progressivi." />
+      <table className="griglia stampa">
+        <thead>
+          <tr>
+            <th>N.</th><th>Data</th><th>Cau</th><th>Conto</th><th>Descrizione</th>
+            <th className="num">Dare</th><th className="num">Avere</th>
+            <th className="num">Progr. dare</th><th className="num">Progr. avere</th>
+          </tr>
+        </thead>
+        <tbody>
+          {righe.map((g, i) => {
+            const nuova = g.numero !== ultimo;
+            ultimo = g.numero;
+            return (
+              <tr key={i} className={nuova ? 'inizio' : ''}>
+                <td>{nuova ? g.numero : ''}</td>
+                <td>{nuova ? fData(g.data) : ''}</td>
+                <td>{nuova ? g.causale : ''}</td>
+                <td>{g.conto} {g.nomeConto}</td>
+                <td>{g.descrizione}</td>
+                <td className="num">{euro(g.dare)}</td>
+                <td className="num">{euro(g.avere)}</td>
+                <td className="num tenue">{euro(g.progressivoDare, true)}</td>
+                <td className="num tenue">{euro(g.progressivoAvere, true)}</td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+    </section>
+  );
+}
+
+export function Mastrini({ regs }: { regs: Registrazione[] }) {
+  const usati = [...new Set(regs.flatMap((r) => r.righe.map((x) => x.conto)).filter((c): c is number => c != null))].sort((a, b) => a - b);
+  const [conto, setConto] = useState<number | null>(usati[0] ?? null);
+  const mov = conto != null ? mastrino(regs, conto) : [];
+  const td = mov.reduce((s, m) => s + m.dare, 0);
+  const ta = mov.reduce((s, m) => s + m.avere, 0);
+  const c = trovaConto(conto);
+  return (
+    <section>
+      <Intestazione titolo="Mastrini" sotto="Movimenti di un conto con il saldo progressivo." />
+      <div className="filtri non-stampare">
+        <label>Conto <CampoConto value={conto} onChange={setConto} /></label>
+        <span className="aiuto">Conti movimentati: {usati.map((u) => (
+          <button key={u} className={`chip ${u === conto ? 'attivo' : ''}`} onClick={() => setConto(u)}>{u}</button>
+        ))}</span>
+      </div>
+      {c && (
+        <>
+          <h2>{c.codice} · {c.nome} <small>({c.natura})</small></h2>
+          <table className="griglia stampa">
+            <thead>
+              <tr><th>N.</th><th>Data</th><th>Descrizione</th><th className="num">Dare</th><th className="num">Avere</th><th className="num">Saldo</th></tr>
+            </thead>
+            <tbody>
+              {mov.length === 0 && <tr><td colSpan={6} className="vuoto">Nessun movimento su questo conto.</td></tr>}
+              {mov.map((m, i) => (
+                <tr key={i}>
+                  <td>{m.numero}</td><td>{fData(m.data)}</td><td>{m.descrizione}</td>
+                  <td className="num">{euro(m.dare)}</td><td className="num">{euro(m.avere)}</td>
+                  <td className="num">{euro(Math.abs(m.saldo), true)} {m.saldo > 0 ? 'D' : m.saldo < 0 ? 'A' : ''}</td>
+                </tr>
+              ))}
+            </tbody>
+            <tfoot>
+              <tr>
+                <td colSpan={3}><b>Totali</b></td>
+                <td className="num"><b>{euro(td, true)}</b></td>
+                <td className="num"><b>{euro(ta, true)}</b></td>
+                <td className="num"><b>{euro(Math.abs(td - ta), true)} {td > ta ? 'D' : td < ta ? 'A' : ''}</b></td>
+              </tr>
+            </tfoot>
+          </table>
+        </>
+      )}
+    </section>
+  );
+}
+
+export function BilancioVerifica({ regs }: { regs: Registrazione[] }) {
+  const [finoAl, setFinoAl] = useState('');
+  const righe = bilancioDiVerifica(regs, finoAl || undefined);
+  const tot = righe.reduce(
+    (s, r) => ({ td: s.td + r.totaleDare, ta: s.ta + r.totaleAvere, sd: s.sd + r.saldoDare, sa: s.sa + r.saldoAvere }),
+    { td: 0, ta: 0, sd: 0, sa: 0 },
+  );
+  return (
+    <section>
+      <Intestazione titolo="Bilancio di verifica" sotto="Totali e saldi di tutti i conti movimentati." />
+      <div className="filtri non-stampare">
+        <label>Fino al <input type="date" value={finoAl} onChange={(e) => setFinoAl(e.target.value)} /></label>
+      </div>
+      <table className="griglia stampa">
+        <thead>
+          <tr>
+            <th>Conto</th><th>Denominazione</th><th>Nat.</th>
+            <th className="num">Totale dare</th><th className="num">Totale avere</th>
+            <th className="num">Saldo dare</th><th className="num">Saldo avere</th>
+          </tr>
+        </thead>
+        <tbody>
+          {righe.map((r) => (
+            <tr key={r.conto}>
+              <td>{r.conto}</td><td>{r.nome}</td><td>{r.natura}</td>
+              <td className="num">{euro(r.totaleDare)}</td><td className="num">{euro(r.totaleAvere)}</td>
+              <td className="num">{euro(r.saldoDare)}</td><td className="num">{euro(r.saldoAvere)}</td>
+            </tr>
+          ))}
+        </tbody>
+        <tfoot>
+          <tr>
+            <td colSpan={3}><b>Totali</b> {tot.sd === tot.sa ? <span className="ok">quadra</span> : <span className="ko">non quadra</span>}</td>
+            <td className="num"><b>{euro(tot.td, true)}</b></td><td className="num"><b>{euro(tot.ta, true)}</b></td>
+            <td className="num"><b>{euro(tot.sd, true)}</b></td><td className="num"><b>{euro(tot.sa, true)}</b></td>
+          </tr>
+        </tfoot>
+      </table>
+    </section>
+  );
+}
+
+export function RegistroIva({ regs, registro }: { regs: Registrazione[]; registro: Registro }) {
+  const righe = registroIva(regs, registro);
+  const riep = riepilogoAliquote(righe);
+  return (
+    <section>
+      <Intestazione titolo={`Registro IVA ${registro}`} sotto="Documenti in ordine di protocollo, con riepilogo per aliquota." />
+      <table className="griglia stampa">
+        <thead>
+          <tr>
+            <th>Prot.</th><th>Data reg.</th><th>N. doc</th><th>Data doc.</th>
+            <th>{registro === 'acquisti' ? 'Fornitore' : 'Cliente'}</th>
+            <th className="num">Imponibile</th><th className="num">Alq.</th><th className="num">Imposta</th><th className="num">Totale</th>
+          </tr>
+        </thead>
+        <tbody>
+          {righe.length === 0 && <tr><td colSpan={9} className="vuoto">Nessun documento registrato.</td></tr>}
+          {righe.map((r) => (
+            <tr key={r.protocollo}>
+              <td>{r.protocollo}</td><td>{fData(r.dataRegistrazione)}</td><td>{r.numeroDocumento}</td><td>{fData(r.dataDocumento)}</td>
+              <td>{r.controparte}</td>
+              <td className="num">{euro(r.imponibile, true)}</td><td className="num">{r.aliquota}%</td>
+              <td className="num">{euro(r.imposta, true)}</td><td className="num">{euro(r.totale, true)}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      {riep.length > 0 && (
+        <>
+          <h2>Riepilogo per aliquota</h2>
+          <table className="griglia stampa stretta">
+            <thead><tr><th className="num">Aliquota</th><th className="num">Imponibile</th><th className="num">Imposta</th></tr></thead>
+            <tbody>
+              {riep.map((r) => (
+                <tr key={r.aliquota}><td className="num">{r.aliquota}%</td><td className="num">{euro(r.imponibile, true)}</td><td className="num">{euro(r.imposta, true)}</td></tr>
+              ))}
+            </tbody>
+          </table>
+        </>
+      )}
+    </section>
+  );
+}
+
+export function Liquidazione({ regs }: { regs: Registrazione[] }) {
+  const anni = [...new Set(regs.map((r) => Number(r.data.slice(0, 4))))].sort();
+  const [anno, setAnno] = useState(anni[anni.length - 1] ?? new Date().getFullYear());
+  const righe = liquidazioneIva(regs, anno);
+  return (
+    <section>
+      <Intestazione titolo="Liquidazione IVA mensile" sotto="Legge i registri: IVA vendite meno IVA acquisti, con il credito che passa al mese dopo." />
+      <div className="filtri non-stampare">
+        <label>Anno <input type="number" value={anno} onChange={(e) => setAnno(Number(e.target.value))} /></label>
+      </div>
+      <table className="griglia stampa">
+        <thead>
+          <tr><th>Mese</th><th className="num">IVA vendite</th><th className="num">IVA acquisti</th><th className="num">Credito precedente</th><th className="num">Da versare</th><th className="num">A credito</th></tr>
+        </thead>
+        <tbody>
+          {righe.map((r) => (
+            <tr key={r.mese}>
+              <td>{MESI[r.mese - 1]}</td>
+              <td className="num">{euro(r.ivaVendite)}</td><td className="num">{euro(r.ivaAcquisti)}</td>
+              <td className="num">{euro(r.creditoPrecedente)}</td>
+              <td className="num">{r.saldo > 0 ? euro(r.saldo) : ''}</td>
+              <td className="num">{r.saldo < 0 ? euro(-r.saldo) : ''}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </section>
+  );
+}
+
+export function PianoConti() {
+  const [q, setQ] = useState('');
+  const t = q.trim().toLowerCase();
+  const conti = PIANO_DEI_CONTI.filter((c) => !t || c.nome.toLowerCase().includes(t) || String(c.codice) === t);
+  return (
+    <section>
+      <Intestazione titolo="Anagrafica piano dei conti" sotto="Piano dei conti del corso. La natura decide il quadrante: FIN finanziario, ECO economico, RET rettifica, NEU chiusura." />
+      <div className="filtri non-stampare"><label>Cerca <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="es. banca" /></label></div>
+      <table className="griglia stampa">
+        <thead><tr><th>Codice</th><th>Denominazione</th><th>Natura</th></tr></thead>
+        <tbody>
+          {conti.map((c) => <tr key={c.codice}><td>{c.codice}</td><td>{c.nome}</td><td>{c.natura}</td></tr>)}
+        </tbody>
+      </table>
+    </section>
+  );
+}
+
+export function Causali() {
+  return (
+    <section>
+      <Intestazione titolo="Causali contabili" sotto="Ogni causale propone i conti della scrittura; lo studente li completa." />
+      <table className="griglia stampa">
+        <thead><tr><th>Codice</th><th>Descrizione</th><th>Registro IVA</th><th>Conti proposti</th></tr></thead>
+        <tbody>
+          {CAUSALI.map((c) => (
+            <tr key={c.codice}>
+              <td>{c.codice}</td><td>{c.descrizione}</td><td>{c.registro ?? ''}</td>
+              <td>{c.righe.map((r, i) => (
+                <div key={i}>{r.sezione === 'D' ? 'Dare' : 'Avere'}: {r.conto != null ? `${r.conto} ${trovaConto(r.conto)?.nome}` : `(${r.ruolo || 'a scelta'})`}</div>
+              ))}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </section>
+  );
+}
