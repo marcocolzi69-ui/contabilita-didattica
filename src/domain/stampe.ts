@@ -202,12 +202,15 @@ export function registroCorrispettivi(registrazioni: Registrazione[]): RigaCorri
   const m = new Map<string, RigaCorrispettivi>();
   for (const r of ordina(registrazioni)) {
     if (r.iva?.registro !== 'corrispettivi') continue;
-    const k = `${r.data}|${r.iva.aliquota}`;
-    const t = m.get(k) ?? { data: r.data, lordo: 0, aliquota: r.iva.aliquota, imponibile: 0, imposta: 0 };
-    t.imponibile += r.iva.imponibile;
-    t.imposta += r.iva.imposta;
-    t.lordo = t.imponibile + t.imposta;
-    m.set(k, t);
+    const parti = r.iva.dettaglio ?? [{ aliquota: r.iva.aliquota, imponibile: r.iva.imponibile, imposta: r.iva.imposta }];
+    for (const d of parti) {
+      const k = `${r.data}|${d.aliquota}`;
+      const t = m.get(k) ?? { data: r.data, lordo: 0, aliquota: d.aliquota, imponibile: 0, imposta: 0 };
+      t.imponibile += d.imponibile;
+      t.imposta += d.imposta;
+      t.lordo = t.imponibile + t.imposta;
+      m.set(k, t);
+    }
   }
-  return [...m.values()];
+  return [...m.values()].sort((a, b) => a.data.localeCompare(b.data) || b.aliquota - a.aliquota);
 }

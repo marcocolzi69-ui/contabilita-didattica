@@ -106,6 +106,16 @@ export function scorporo(lordo: number, aliquota: number): { imponibile: number;
   return { imponibile, imposta: lordo - imponibile };
 }
 
+/** Gross takings per rate -> per-rate breakdown plus totals. */
+export function corrispettiviDaLordi(lordi: { lordo: number; aliquota: number }[]) {
+  const dettaglio = lordi.map((l) => ({ aliquota: l.aliquota, ...scorporo(l.lordo, l.aliquota) }));
+  return {
+    dettaglio,
+    imponibile: dettaglio.reduce((s, d) => s + d.imponibile, 0),
+    imposta: dettaglio.reduce((s, d) => s + d.imposta, 0),
+  };
+}
+
 /** Build journal lines from a template and, for IVA documents, its amounts. */
 export function righeDaCausale(causale: Causale, iva?: Pick<DatiIva, 'imponibile' | 'imposta'>): Riga[] {
   return causale.righe.map((m) => {

@@ -69,6 +69,8 @@ h2 { font-size: 17px; margin: 22px 0 8px; }
 .righe input:focus { border-color: var(--accento); outline: none; background: #fff; }
 .righe input.importo { text-align: right; width: 120px; }
 .righe input.conto { min-width: 260px; }
+.corrispettivi { width: auto; margin-right: auto; }
+.corrispettivi select { padding: 4px; }
 .righe .ruolo { color: var(--tenue); font-size: 12px; white-space: nowrap; }
 .quad { display: inline-block; font-size: 12px; font-weight: 600; padding: 1px 6px; border-radius: 3px; }
 .q-VFA, .q-VFP { background: #e3f0fb; color: #1d5f93; }

@@ -23,6 +23,14 @@ export interface DatiIva {
   imponibile: Cents;
   aliquota: number; // percent, e.g. 22
   imposta: Cents;
+  /** Retail takings only: one line per VAT rate collected that day. */
+  dettaglio?: DettaglioAliquota[];
+}
+
+export interface DettaglioAliquota {
+  aliquota: number;
+  imponibile: Cents;
+  imposta: Cents;
 }
 
 export interface Riga {

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { PIANO_DEI_CONTI, quadrante, trovaConto } from './conti';
-import { impostaDa, righeDaCausale, scorporo, trovaCausale } from './causali';
+import { corrispettiviDaLordi, impostaDa, righeDaCausale, scorporo, trovaCausale } from './causali';
 import { esempio } from './esempio';
 import { euro, parseEuro } from './formato';
 import {
@@ -92,6 +92,18 @@ describe('stampe', () => {
     expect(s).toEqual({ imponibile: 8197, imposta: 1803 });
     const c = registroCorrispettivi(regs);
     expect(c).toEqual([{ data: '2027-01-25', lordo: 61000, aliquota: 22, imponibile: 50000, imposta: 11000 }]);
+  });
+
+  it('retail takings with several rates on the same day', () => {
+    const c = corrispettiviDaLordi([{ lordo: 12200, aliquota: 22 }, { lordo: 11000, aliquota: 10 }]);
+    expect(c.imponibile).toBe(10000 + 10000);
+    expect(c.imposta).toBe(2200 + 1000);
+    const reg = registroCorrispettivi([{
+      id: 'x', numero: 1, data: '2027-03-01', causale: 'CO', descrizione: '',
+      iva: { registro: 'corrispettivi', numeroDocumento: '', dataDocumento: '2027-03-01', controparte: '', aliquota: 22, ...c },
+      righe: [],
+    }]);
+    expect(reg.map((r) => [r.aliquota, r.lordo])).toEqual([[22, 12200], [10, 11000]]);
   });
 
   it('VAT credit carries over to the next month', () => {
