@@ -12,7 +12,7 @@ export interface Profilo {
 export type Sessione =
   | { stato: 'caricamento' }
   | { stato: 'anonimo' }
-  | { stato: 'connesso'; session: Session; profilo: Profilo | null };
+  | { stato: 'connesso'; session: Session; profilo: Profilo | null; errore?: string };
 
 export function useSessione(): Sessione {
   const [s, setS] = useState<Sessione>({ stato: 'caricamento' });
@@ -23,8 +23,8 @@ export function useSessione(): Sessione {
         if (vivo) setS({ stato: 'anonimo' });
         return;
       }
-      const { data } = await supabase.from('profili').select('id,nickname,ruolo,classe_id').eq('id', session.user.id).maybeSingle();
-      if (vivo) setS({ stato: 'connesso', session, profilo: (data as Profilo | null) ?? null });
+      const { data, error } = await supabase.from('profili').select('id,nickname,ruolo,classe_id').eq('id', session.user.id).maybeSingle();
+      if (vivo) setS({ stato: 'connesso', session, profilo: (data as Profilo | null) ?? null, errore: error?.message });
     };
     supabase.auth.getSession().then(({ data }) => carica(data.session)).catch(() => vivo && setS({ stato: 'anonimo' }));
     const { data: sub } = supabase.auth.onAuthStateChange((_e, session) => {

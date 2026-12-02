@@ -54,6 +54,7 @@ export function Radice() {
         <div className="accesso">
           <div className="scheda-accesso">
             <p className="errore">Il tuo profilo non è stato trovato. Esci e riprova, oppure avvisa il docente.</p>
+            {sessione.errore && <p className="aiuto piccolo-testo">Dettaglio tecnico: {sessione.errore}</p>}
             <button className="tasto" onClick={() => supabase.auth.signOut()}>Esci</button>
           </div>
         </div>
