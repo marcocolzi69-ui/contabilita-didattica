@@ -111,3 +111,21 @@ h2 { font-size: 17px; margin: 22px 0 8px; }
   .griglia { font-size: 11px; }
   h1 { color: #000; }
 }
+
+.utente { font-size: 13px; font-weight: 600; }
+.esci { background: rgba(255,255,255,.12); color: inherit; border: 1px solid rgba(255,255,255,.25); border-radius: 3px; padding: 4px 10px; cursor: pointer; }
+.ditta.ko { color: #ffb4a8; opacity: 1; }
+.accesso { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 16px; background: var(--sfondo); }
+.scheda-accesso { width: 100%; max-width: 420px; background: var(--carta); border: 1px solid var(--bordo); border-top: 5px solid var(--barra); border-radius: 4px; padding: 24px; display: flex; flex-direction: column; gap: 12px; }
+.scheda-accesso label { display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: var(--tenue); }
+.scheda-accesso input { padding: 9px 10px; border: 1px solid var(--bordo); border-radius: 3px; font-size: 15px; color: var(--testo); }
+.scheda-accesso .tasto { padding: 10px; font-size: 15px; }
+.schede { display: flex; border-bottom: 1px solid var(--bordo); }
+.schede button { flex: 1; background: none; border: 0; padding: 8px; cursor: pointer; border-bottom: 3px solid transparent; color: var(--tenue); }
+.schede button.attiva { border-bottom-color: var(--accento); color: var(--testo); font-weight: 600; }
+.errore { color: var(--ko); background: #fdecea; border-radius: 3px; padding: 8px 10px; margin: 0; }
+.link { background: none; border: 0; color: var(--accento); cursor: pointer; text-decoration: underline; font-size: 13px; }
+.piccolo-testo { font-size: 12px; }
+.classe { background: var(--carta); border: 1px solid var(--bordo); border-radius: 4px; padding: 4px 16px 16px; margin-bottom: 12px; }
+.codice { font-family: ui-monospace, monospace; background: var(--accento-chiaro); color: var(--accento); padding: 2px 8px; border-radius: 3px; font-size: 15px; margin-left: 8px; }
+@media (max-width: 760px) { .utente { display: none; } }

@@ -3,11 +3,14 @@ import { esempio } from './domain/esempio';
 import { ElencoConti } from './ui/campi';
 import { PrimaNota } from './ui/PrimaNota';
 import { BilancioVerifica, Causali, LibroGiornale, Liquidazione, Mastrini, PianoConti, RegistroCorrispettivi, RegistroIva } from './ui/Stampe';
-import { useRegistrazioni } from './ui/store';
+import { Accesso, useSessione, type Profilo } from './ui/Accesso';
+import { Classi } from './ui/Classi';
+import { useRegistrazioni, type StatoSalvataggio } from './ui/store';
+import { supabase } from './lib/supabase';
 
 type Pagina =
   | 'home' | 'primanota' | 'giornale' | 'mastrini' | 'bilancio'
-  | 'ivaAcquisti' | 'ivaVendite' | 'corrispettivi' | 'liquidazione' | 'conti' | 'causali';
+  | 'ivaAcquisti' | 'ivaVendite' | 'corrispettivi' | 'liquidazione' | 'conti' | 'causali' | 'classi';
 
 const MENU: { area: string; voci: { id: Pagina; nome: string }[] }[] = [
   { area: 'Contabilità', voci: [
@@ -28,10 +31,44 @@ const MENU: { area: string; voci: { id: Pagina; nome: string }[] }[] = [
   ] },
 ];
 
-const nomeDi = (p: Pagina) => MENU.flatMap((m) => m.voci).find((v) => v.id === p)?.nome ?? 'Home';
+const MENU_DOCENTE = { area: 'Docente', voci: [{ id: 'classi' as Pagina, nome: 'Classi e studenti' }] };
 
-export function App() {
-  const [regs, setRegs] = useRegistrazioni();
+const nomeDi = (p: Pagina) => [...MENU, MENU_DOCENTE].flatMap((m) => m.voci).find((v) => v.id === p)?.nome ?? 'Home';
+
+const TESTO_SALVATAGGIO: Record<StatoSalvataggio, string> = {
+  locale: 'Dati salvati solo su questo computer',
+  caricamento: 'Caricamento…',
+  salvataggio: 'Salvataggio…',
+  salvato: 'Salvato online',
+  errore: 'Salvataggio non riuscito: controlla la connessione',
+};
+
+/** Entry point: login first, or a no-account trial kept in the browser. */
+export function Radice() {
+  const sessione = useSessione();
+  const [prova, setProva] = useState(false);
+  if (sessione.stato === 'caricamento') return <div className="accesso"><p className="aiuto">Caricamento…</p></div>;
+  if (sessione.stato === 'connesso') {
+    if (!sessione.profilo) {
+      return (
+        <div className="accesso">
+          <div className="scheda-accesso">
+            <p className="errore">Il tuo profilo non è stato trovato. Esci e riprova, oppure avvisa il docente.</p>
+            <button className="tasto" onClick={() => supabase.auth.signOut()}>Esci</button>
+          </div>
+        </div>
+      );
+    }
+    return <App key={sessione.profilo.id} profilo={sessione.profilo} onEsci={() => supabase.auth.signOut()} />;
+  }
+  if (prova) return <App profilo={null} onEsci={() => setProva(false)} />;
+  return <Accesso onProva={() => setProva(true)} />;
+}
+
+export function App({ profilo, onEsci }: { profilo: Profilo | null; onEsci: () => void }) {
+  const [regs, setRegs, salvataggio] = useRegistrazioni(profilo?.id ?? null);
+  const docente = profilo?.ruolo === 'docente';
+  const menu = docente ? [...MENU, MENU_DOCENTE] : MENU;
   const [pagina, setPagina] = useState<Pagina>('home');
   const [menuAperto, setMenuAperto] = useState(false);
 
@@ -47,12 +84,14 @@ export function App() {
         <span className="marchio">Contabilità didattica</span>
         <span className="scheda">{nomeDi(pagina)}</span>
         <span className="spazio" />
-        <span className="ditta">Ditta: Esercitazione · {regs.length} registrazioni</span>
+        <span className={`ditta ${salvataggio === 'errore' ? 'ko' : ''}`}>{TESTO_SALVATAGGIO[salvataggio]}</span>
+        <span className="utente">{profilo ? `${profilo.nickname}${docente ? ' (docente)' : ''}` : 'Prova senza account'}</span>
+        <button className="esci" onClick={onEsci}>{profilo ? 'Esci' : 'Accedi'}</button>
       </header>
       <div className="corpo">
         <nav className={`menu non-stampare ${menuAperto ? 'aperto' : ''}`}>
           <button className={`voce home ${pagina === 'home' ? 'attiva' : ''}`} onClick={() => vai('home')}>Home</button>
-          {MENU.map((m) => (
+          {menu.map((m) => (
             <div key={m.area}>
               <div className="area">{m.area}</div>
               {m.voci.map((v) => (
@@ -65,7 +104,11 @@ export function App() {
           {pagina === 'home' && (
             <section>
               <h1>Contabilità</h1>
-              <p className="aiuto">Prototipo per provare la prima nota e le stampe. I dati restano in questo browser.</p>
+              <p className="aiuto">
+                {profilo
+                  ? 'Esercitazione libera: le registrazioni si salvano da sole nel tuo archivio online.'
+                  : 'Stai provando senza account: le registrazioni restano solo su questo computer.'}
+              </p>
               <div className="preferiti">
                 {(['primanota', 'giornale', 'mastrini', 'bilancio', 'ivaAcquisti', 'ivaVendite', 'corrispettivi', 'liquidazione', 'conti'] as Pagina[]).map((p) => (
                   <button key={p} className="preferito" onClick={() => vai(p)}>{nomeDi(p)}</button>
@@ -87,9 +130,10 @@ export function App() {
           {pagina === 'liquidazione' && <Liquidazione regs={regs} />}
           {pagina === 'conti' && <PianoConti />}
           {pagina === 'causali' && <Causali />}
+          {pagina === 'classi' && docente && profilo && <Classi docenteId={profilo.id} />}
         </main>
       </div>
-      <footer className="stato non-stampare">Contabilità didattica · prototipo · F3 inserimento · F10 conferma · F9 abbandona</footer>
+      <footer className="stato non-stampare">Contabilità didattica · {regs.length} registrazioni · F3 inserimento · F10 conferma · F9 abbandona</footer>
       <ElencoConti />
     </div>
   );
