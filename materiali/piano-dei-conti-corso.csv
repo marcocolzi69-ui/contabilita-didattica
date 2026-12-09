@@ -1,0 +1,206 @@
+codice;denominazione;natura
+1;Impianti e macchinari;ECO
+2;Attrezzature industriali e commerciali;ECO
+3;Macchine d'ufficio;ECO
+4;Arredamento;ECO
+5;Automezzi;ECO
+6;Brevetti e diritti di utilizzazione;ECO
+7;Costi di impianto e ampliamento;ECO
+8;Software;ECO
+9;Avviamento;ECO
+10;Migliorie su beni di terzi;ECO
+11;Diritto d'uso;ECO
+12;Fondo ammortamento fabbricati;RET
+13;Fondo ammortamento impianti e macchinari;RET
+14;Fondo ammortamento attrezzature;RET
+15;Fondo ammortamento macchine d'ufficio;RET
+16;Fondo ammortamento arredamento;RET
+17;Fondo ammortamento automezzi;RET
+18;Fondo ammortamento brevetti;RET
+19;Fondo ammortamento costi di impianto;RET
+20;Fondo ammortamento software;RET
+21;Fondo ammortamento diritto d'uso;RET
+22;Merci;ECO
+23;Materie prime;ECO
+24;Prodotti finiti;ECO
+25;Lavori in corso su ordinazione;ECO
+26;Materiali di consumo;ECO
+27;Crediti v/clienti;FIN
+28;Crediti insoluti;FIN
+29;Crediti v/clienti dubbia esigibilità;FIN
+30;Cambiali attive;FIN
+31;Fatture da emettere;FIN
+32;Crediti per cauzioni;FIN
+33;Personale c/anticipi;FIN
+34;Crediti v/INAIL;FIN
+35;Crediti per IRES;FIN
+36;Credito IRPEF da 730;FIN
+37;Crediti per imposte anticipate;FIN
+38;Crediti per contributi da ricevere;FIN
+39;Fornitori c/anticipi;FIN
+40;Iva ns/credito;FIN
+41;Erario c/acconti imposte;FIN
+42;Ratei attivi;FIN
+43;Risconti attivi;ECO
+44;Banca X c/c;FIN
+45;Denaro in cassa;FIN
+46;Assegni;FIN
+47;Valori bollati;FIN
+48;Titoli di Stato;FIN
+49;Partecipazioni;ECO
+50;Capitale Sociale;ECO
+51;Prelevamenti titolare;ECO
+52;Riserva legale;ECO
+53;Riserva sovrapprezzo azioni;ECO
+54;Riserva statutaria;ECO
+55;Riserva per versamenti in conto capitale;ECO
+56;Versamenti in conto futuro aumento di capitale;ECO
+57;Versamenti in conto aumento di capitale;ECO
+58;Utile d'esercizio;ECO
+59;Perdita d'esercizio;ECO
+60;Fondo svalutazione crediti;RET
+61;Fondo TFR;FIN
+62;Fondo responsabilità civile;FIN
+63;Fondo rischi e oneri;FIN
+64;Fondo imposte differite;FIN
+65;Mutui passivi;FIN
+66;Finanziamenti v/banche;FIN
+67;Debiti v/fornitori;FIN
+68;Cambiali passive;FIN
+69;Fatture da ricevere;FIN
+70;Clienti c/anticipi;FIN
+71;Clienti c/premi da liquidare;FIN
+72;Iva ns/debito;FIN
+73;Erario c/ritenute operate;FIN
+74;Istituti previdenziali;FIN
+75;Personale c/retribuzioni;FIN
+76;Debiti Diversi;FIN
+77;Banca X c/c (scoperto);FIN
+78;Banca X c/anticipi su fatture;FIN
+79;Banca X c/riba sbf;FIN
+80;Ratei passivi;FIN
+81;Risconti passivi;ECO
+82;Merci c/acquisti;ECO
+83;Materie prime c/acquisti;ECO
+84;Materiali di consumo c/acquisti;ECO
+85;Spese di trasporto;ECO
+86;Dazi doganali;ECO
+88;Spese di viaggio;ECO
+89;Costi per energia;ECO
+90;Spese telefoniche;ECO
+91;Premi di assicurazione;ECO
+92;Consulenze e collaborazioni;ECO
+93;Costi per servizi;ECO
+94;Canoni di leasing;ECO
+95;Indennità agenti;ECO
+96;Manutenzioni e riparazioni;ECO
+97;Fitti passivi;ECO
+98;Salari e stipendi;ECO
+99;Oneri sociali;ECO
+100;Quota TFR;ECO
+101;Ammortamento fabbricati;ECO
+102;Ammortamento impianti e macchinari;ECO
+103;Ammortamento attrezzature;ECO
+104;Ammortamento macchine d'ufficio;ECO
+105;Ammortamento arredamento;ECO
+106;Ammortamento automezzi;ECO
+107;Ammortamento brevetti;ECO
+108;Ammortamento costi di impianto;ECO
+109;Ammortamento software;ECO
+110;Ammortamento diritto d'uso;ECO
+111;Svalutazione crediti;ECO
+112;Svalutazione immobilizzazioni immateriali;ECO
+113;Perdite su crediti;ECO
+114;Accantonamento per rischi;ECO
+115;Interessi passivi bancari;ECO
+116;Interessi passivi su mutui;ECO
+117;Interessi passivi diversi;ECO
+118;Perdite su cambi;ECO
+119;Sanzioni fiscali indeducibili;ECO
+120;Sconti passivi;ECO
+121;Resi su vendite;ECO
+122;Ribassi e abbuoni passivi;ECO
+123;Premi su vendite;ECO
+124;Oneri bancari e commissioni;ECO
+125;Minusvalenze ordinarie;ECO
+126;Sopravvenienze passive;ECO
+127;Insussistenze passive;ECO
+128;Oneri diversi di gestione;ECO
+129;Imposte dell'esercizio;ECO
+130;Imposte anticipate;ECO
+131;Imposte differite;ECO
+132;Merci c/vendite;ECO
+133;Prodotti finiti c/vendite;ECO
+134;Ricavi per prestazioni di servizi;ECO
+135;Corrispettivi lordi;ECO
+136;Contributi in conto esercizio;ECO
+137;Ricavi (Indennizzi);ECO
+138;Resi su acquisti;ECO
+139;Ribassi e abbuoni attivi;ECO
+140;Fitti attivi;ECO
+141;Interessi attivi bancari;ECO
+142;Interessi attivi su titoli;ECO
+143;Interessi attivi v/clienti;ECO
+144;Utili su cambi;ECO
+145;Sconti attivi;ECO
+146;Plusvalenze ordinarie;ECO
+147;Sopravvenienze attive;ECO
+148;Insussistenze attive;ECO
+149;Bilancio di Apertura;NEU
+150;Conto di Risultato Economico;NEU
+151;Stato Patrimoniale Finale;NEU
+152;Erario c/Iva;FIN
+153;Soci c/sottoscrizione;FIN
+154;Crediti v/soci per versamenti ancora dovuti;FIN
+155;Crediti v/soci per versamenti richiamati;FIN
+156;Banca X c/c vincolato;FIN
+157;Spese di cancelleria;ECO
+158;Spese per valori bollati;ECO
+159;Spese per servizi di pulizia;ECO
+160;Canoni software;ECO
+161;Spese per libri e riviste;ECO
+162;Erario c/Iva Split Payment;FIN
+163;Rimborsi spese di vendita;ECO
+164;Rimborsi spese di imballaggio;ECO
+165;Effetti all'incasso;FIN
+166;Effetti allo sconto;FIN
+167;Debiti v/sindacati;FIN
+168;Arrotondamenti passivi;ECO
+169;Arrotondamenti attivi;ECO
+170;Spese di istruttoria;ECO
+171;Variazione rimanenze merci;ECO
+172;Variazione rimanenze materie prime;ECO
+173;Variazione rimanenze materiali di consumo;ECO
+174;Variazione rimanenze prodotti finiti;ECO
+175;Variazione lavori in corso su ordinazione;ECO
+176;Incrementi di immobilizzazioni per lavori interni;ECO
+177;Spese di pubblicità;ECO
+178;Omaggi a clienti;ECO
+179;Spese di rappresentanza;ECO
+180;Carburanti;ECO
+181;Terreni;ECO
+182;Fabbricati;ECO
+183;IMU e altri tributi locali;ECO
+184;Debiti tributari;FIN
+185;Spese di formazione;ECO
+186;Costi di ricerca;ECO
+187;Debiti per cauzioni;FIN
+188;Debiti v/finanziarie;FIN
+189;Debito per leasing;FIN
+190;Debiti v/soci per finanziamenti;FIN
+191;Debiti v/INAIL;FIN
+192;Debiti v/fondi pensione;FIN
+193;Debiti v/Fondo Tesoreria INPS;FIN
+194;Debiti v/Cassa Edile;FIN
+195;Debiti v/Enasarco;FIN
+196;Immobilizzazioni in corso e acconti;ECO
+197;Beni strumentali di costo unitario fino a 516,46 €;ECO
+198;Banca X c/sconto effetti;FIN
+199;Debiti v/banche per interessi;FIN
+200;Utili portati a nuovo;ECO
+201;Crediti per IRAP;FIN
+202;Provvigioni passive;ECO
+203;Contributi Enasarco;ECO
+204;Debiti v/soci per dividendi;FIN
+205;Conto transitorio importazioni;FIN
+206;Ricavi per autoconsumo;ECO
