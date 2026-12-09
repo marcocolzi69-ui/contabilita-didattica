@@ -1023,5 +1023,15 @@
 "codice": 206,
 "nome": "Ricavi per autoconsumo",
 "natura": "ECO"
+},
+{
+"codice": 207,
+"nome": "Ammortamento avviamento",
+"natura": "ECO"
+},
+{
+"codice": 208,
+"nome": "Ammortamento migliorie su beni di terzi",
+"natura": "ECO"
 }
 ]

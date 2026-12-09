@@ -202,3 +202,15 @@ td.sbagliato, li.sbagliato, span.sbagliato { background: #fde2df; }
 .opzione-modifica textarea { flex: 1; }
 details.soluzione-box summary { cursor: pointer; }
 .operazione-esito:first-child { border-top: 0; padding-top: 0; }
+
+/* Asset card under a journal line on an asset account */
+.riga-scheda > td { background: #f7fafc; padding: 8px 10px; }
+.scheda-bene { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px 16px; }
+.scheda-bene > b { width: 100%; color: var(--accento); font-size: 13px; }
+.scheda-bene label { display: flex; flex-direction: column; font-size: 12px; color: var(--tenue); gap: 3px; }
+.scheda-bene label.largo { flex: 1; min-width: 220px; }
+.scheda-bene label.spunta { flex-direction: row; align-items: center; gap: 6px; color: var(--testo); font-size: 13px; }
+.righe .scheda-bene input:not([type=checkbox]), .scheda-bene select { padding: 5px 6px; border: 1px solid var(--bordo); border-radius: 3px; background: #fffbe6; }
+.righe .scheda-bene input[type=checkbox] { width: auto; }
+.righe .scheda-bene input.percentuale { width: 80px; text-align: right; }
+.scheda-bene .aiuto { width: 100%; margin: 0; font-size: 12px; }

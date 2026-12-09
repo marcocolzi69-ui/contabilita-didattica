@@ -23,6 +23,29 @@ export function CampoImporto(props: { value: number; onChange: (c: number) => vo
   );
 }
 
+const percento = (n: number) => (n ? String(n).replace('.', ',') : '');
+
+/** Rate field: "12,5" or "12.5" -> 12.5. */
+export function CampoPercentuale(props: { value: number; onChange: (n: number) => void; label?: string }) {
+  const [text, setText] = useState(percento(props.value));
+  useEffect(() => setText(percento(props.value)), [props.value]);
+  return (
+    <input
+      className="percentuale"
+      inputMode="decimal"
+      aria-label={props.label}
+      value={text}
+      onChange={(e) => setText(e.target.value)}
+      onBlur={() => {
+        const n = Number(text.trim().replace('%', '').replace(',', '.'));
+        const v = Number.isFinite(n) && n >= 0 && n <= 100 ? n : 0;
+        props.onChange(v);
+        setText(percento(v));
+      }}
+    />
+  );
+}
+
 const etichetta = (codice: number) => `${codice} - ${trovaConto(codice)?.nome ?? ''}`;
 
 /** Account picker: type the code or part of the name, pick from the list. */

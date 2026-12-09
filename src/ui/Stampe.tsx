@@ -5,6 +5,7 @@ import { data as fData, euro, MESI } from '../domain/formato';
 import {
   bilancioDiVerifica, libroGiornale, liquidazioneIva, mastrino, registroCorrispettivi, registroIva, riepilogoAliquote,
 } from '../domain/stampe';
+import { registroCespiti, riepilogoCespiti } from '../domain/cespiti';
 import type { Registrazione, Registro } from '../domain/types';
 import { CampoConto } from './campi';
 
@@ -215,6 +216,111 @@ export function Liquidazione({ regs }: { regs: Registrazione[] }) {
           ))}
         </tbody>
       </table>
+    </section>
+  );
+}
+
+/**
+ * Register of depreciable assets. With `teorica` off (an exercise not yet
+ * handed in) it shows only what the student recorded, without the quotas
+ * computed by the app.
+ */
+export function RegistroCespiti({ regs, teorica }: { regs: Registrazione[]; teorica: boolean }) {
+  const anni = [...new Set(regs.map((r) => Number(r.data.slice(0, 4))))].sort();
+  const [anno, setAnno] = useState(anni[anni.length - 1] ?? new Date().getFullYear());
+  const righe = registroCespiti(regs, anno);
+  const riep = riepilogoCespiti(regs, anno);
+  const somma = (f: (x: (typeof righe)[number]) => number) => righe.reduce((s, x) => s + f(x), 0);
+  return (
+    <section>
+      <Intestazione
+        titolo="Registro dei beni ammortizzabili"
+        sotto={teorica
+          ? 'Beni registrati con la scheda del bene, quote calcolate a quote costanti e confronto con la contabilità.'
+          : 'Beni registrati con la scheda del bene e situazione dei conti. Le quote calcolate dall\'app compaiono dopo la consegna.'}
+      />
+      <div className="filtri non-stampare">
+        <label>Anno <input type="number" value={anno} onChange={(e) => setAnno(Number(e.target.value))} /></label>
+      </div>
+      <table className="griglia stampa">
+        <thead>
+          <tr>
+            <th>Bene</th><th>Conto</th><th>Acquisto</th><th>In funzione dal</th>
+            <th className="num">Costo storico</th><th className="num">Aumenti (+) / riduzioni (−) dell'anno</th><th className="num">Aliq.</th>
+            <th className="num">Ammortamenti a inizio anno</th>
+            {teorica && <><th className="num">Quota dell'anno</th><th className="num">Ammortamenti a fine anno</th><th className="num">Valore residuo</th></>}
+            <th>Vendita</th><th className="num">Prezzo</th>
+            {teorica && <th className="num">Plus (+) / minus (−)</th>}
+          </tr>
+        </thead>
+        <tbody>
+          {righe.length === 0 && <tr><td colSpan={teorica ? 14 : 10} className="vuoto">Nessun bene. Registra l'acquisto su un conto di immobilizzazione e compila la scheda del bene.</td></tr>}
+          {righe.map((x) => {
+            const s = x.bene.scheda;
+            return (
+              <tr key={s.id}>
+                <td>{s.descrizione}{s.integrale ? ' (fino a 516,46 €)' : ''}</td>
+                <td>{x.bene.conto} {trovaConto(x.bene.conto)?.nome}</td>
+                <td>{fData(x.bene.dataAcquisto)}</td>
+                <td>{fData(s.entrataInFunzione)}{s.primoAnno === 'meta' ? ' (½ aliq. 1° anno)' : s.primoAnno === 'giorni' ? ' (a giorni)' : ''}</td>
+                <td className="num">{euro(x.bene.costo, true)}</td>
+                <td className="num">{x.variazioniAnno ? `${x.variazioniAnno > 0 ? '+' : '−'} ${euro(Math.abs(x.variazioniAnno), true)}` : ''}</td>
+                <td className="num">{String(s.aliquota).replace('.', ',')}%</td>
+                <td className="num">{euro(x.fondoInizio)}</td>
+                {teorica && <><td className="num">{euro(x.quota)}</td><td className="num">{euro(x.fondoFine)}</td><td className="num">{euro(x.residuo, true)}</td></>}
+                <td>{x.bene.vendita ? fData(x.bene.vendita.data) : ''}</td>
+                <td className="num">{x.bene.vendita ? euro(x.bene.vendita.prezzo, true) : ''}</td>
+                {teorica && <td className="num">{x.plusMinus != null ? `${x.plusMinus >= 0 ? '+' : '−'} ${euro(Math.abs(x.plusMinus), true)}` : ''}</td>}
+              </tr>
+            );
+          })}
+        </tbody>
+        {teorica && righe.length > 0 && (
+          <tfoot>
+            <tr>
+              <td colSpan={4}><b>Totali</b></td>
+              <td className="num"><b>{euro(somma((x) => x.bene.costo), true)}</b></td>
+              <td className="num"><b>{euro(somma((x) => x.variazioniAnno))}</b></td><td />
+              <td className="num"><b>{euro(somma((x) => x.fondoInizio), true)}</b></td>
+              <td className="num"><b>{euro(somma((x) => x.quota), true)}</b></td>
+              <td className="num"><b>{euro(somma((x) => x.fondoFine), true)}</b></td>
+              <td className="num"><b>{euro(somma((x) => x.residuo), true)}</b></td>
+              <td colSpan={3} />
+            </tr>
+          </tfoot>
+        )}
+      </table>
+
+      {riep.length > 0 && (
+        <>
+          <h2>Situazione dei conti al 31/12/{anno}</h2>
+          <table className="griglia stampa">
+            <thead>
+              <tr>
+                <th>Conto</th><th className="num">Saldo del conto</th><th className="num">Fondo ammortamento</th>
+                <th className="num">Valore residuo</th><th className="num">Quote registrate nell'anno</th>
+                {teorica && <><th className="num">Quote calcolate</th><th className="num">Differenza</th></>}
+              </tr>
+            </thead>
+            <tbody>
+              {riep.map((c) => {
+                const diff = c.quoteRegistrate - c.quoteTeoriche;
+                return (
+                  <tr key={c.conto}>
+                    <td>{c.conto} {c.nome}</td>
+                    <td className="num">{euro(c.saldo, true)}</td>
+                    <td className="num">{c.inConto ? <span className="tenue">in conto</span> : euro(c.fondo, true)}</td>
+                    <td className="num">{euro(c.saldo - c.fondo, true)}</td>
+                    <td className="num">{euro(c.quoteRegistrate, true)}</td>
+                    {teorica && <><td className="num">{euro(c.quoteTeoriche, true)}</td><td className={`num ${diff ? 'ko' : 'ok'}`}>{diff ? euro(diff, true) : 'nessuna'}</td></>}
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+          <p className="aiuto">Saldo del conto e fondo vengono dalle registrazioni. Per gli immateriali l'ammortamento è in conto: il saldo del conto è già il valore netto. Le quote registrate sono i movimenti dell'anno sul conto di ammortamento.</p>
+        </>
+      )}
     </section>
   );
 }

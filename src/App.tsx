@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { esempio } from './domain/esempio';
 import { ElencoConti } from './ui/campi';
 import { PrimaNota } from './ui/PrimaNota';
-import { BilancioVerifica, Causali, LibroGiornale, Liquidazione, Mastrini, PianoConti, RegistroCorrispettivi, RegistroIva } from './ui/Stampe';
+import { BilancioVerifica, Causali, LibroGiornale, Liquidazione, Mastrini, PianoConti, RegistroCespiti, RegistroCorrispettivi, RegistroIva } from './ui/Stampe';
 import { Accesso, useSessione, type Profilo } from './ui/Accesso';
 import { Classi } from './ui/Classi';
 import { Esercizi } from './ui/Esercizi';
@@ -11,7 +11,7 @@ import { useRegistrazioni, type StatoSalvataggio } from './ui/store';
 import { supabase } from './lib/supabase';
 
 type Pagina =
-  | 'home' | 'primanota' | 'giornale' | 'mastrini' | 'bilancio'
+  | 'home' | 'primanota' | 'giornale' | 'mastrini' | 'bilancio' | 'cespiti'
   | 'ivaAcquisti' | 'ivaVendite' | 'corrispettivi' | 'liquidazione' | 'conti' | 'causali' | 'classi' | 'esercizi' | 'mieiEsercizi';
 
 const MENU: { area: string; voci: { id: Pagina; nome: string }[] }[] = [
@@ -20,6 +20,7 @@ const MENU: { area: string; voci: { id: Pagina; nome: string }[] }[] = [
     { id: 'giornale', nome: 'Libro giornale' },
     { id: 'mastrini', nome: 'Mastrini' },
     { id: 'bilancio', nome: 'Bilancio di verifica' },
+    { id: 'cespiti', nome: 'Registro beni ammortizzabili' },
   ] },
   { area: 'IVA', voci: [
     { id: 'ivaAcquisti', nome: 'Registro IVA acquisti' },
@@ -119,7 +120,7 @@ export function App({ profilo, onEsci }: { profilo: Profilo | null; onEsci: () =
               <div className="preferiti">
                 {docente && <button className="preferito evidenza" onClick={() => vai('esercizi')}>Esercizi e consegne</button>}
                 {profilo && !docente && <button className="preferito evidenza" onClick={() => vai('mieiEsercizi')}>I miei esercizi</button>}
-                {(['primanota', 'giornale', 'mastrini', 'bilancio', 'ivaAcquisti', 'ivaVendite', 'corrispettivi', 'liquidazione', 'conti'] as Pagina[]).map((p) => (
+                {(['primanota', 'giornale', 'mastrini', 'bilancio', 'cespiti', 'ivaAcquisti', 'ivaVendite', 'corrispettivi', 'liquidazione', 'conti'] as Pagina[]).map((p) => (
                   <button key={p} className="preferito" onClick={() => vai(p)}>{nomeDi(p)}</button>
                 ))}
               </div>
@@ -133,6 +134,7 @@ export function App({ profilo, onEsci }: { profilo: Profilo | null; onEsci: () =
           {pagina === 'giornale' && <LibroGiornale regs={regs} />}
           {pagina === 'mastrini' && <Mastrini regs={regs} />}
           {pagina === 'bilancio' && <BilancioVerifica regs={regs} />}
+          {pagina === 'cespiti' && <RegistroCespiti regs={regs} teorica />}
           {pagina === 'ivaAcquisti' && <RegistroIva regs={regs} registro="acquisti" />}
           {pagina === 'ivaVendite' && <RegistroIva regs={regs} registro="vendite" />}
           {pagina === 'corrispettivi' && <RegistroCorrispettivi regs={regs} />}

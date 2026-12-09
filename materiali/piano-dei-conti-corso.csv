@@ -204,3 +204,5 @@ codice;denominazione;natura
 204;Debiti v/soci per dividendi;FIN
 205;Conto transitorio importazioni;FIN
 206;Ricavi per autoconsumo;ECO
+207;Ammortamento avviamento;ECO
+208;Ammortamento migliorie su beni di terzi;ECO

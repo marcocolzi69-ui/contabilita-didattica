@@ -9,7 +9,7 @@ import {
 
 describe('piano dei conti', () => {
   it('loads the course chart with natures', () => {
-    expect(PIANO_DEI_CONTI).toHaveLength(205);
+    expect(PIANO_DEI_CONTI).toHaveLength(207);
     expect(trovaConto(44)?.nome).toBe('Banca X c/c');
     expect(trovaConto(60)?.natura).toBe('RET');
     expect(trovaConto(87)).toBeUndefined();

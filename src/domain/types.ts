@@ -40,6 +40,45 @@ export interface Riga {
   descrizione?: string;
   /** Exercises only: the nature the student states for the line. */
   natura?: Quadrante;
+  /** Fixed asset bought: on a line in dare of an asset account. */
+  cespite?: SchedaCespite;
+  /** Fixed asset sold or scrapped: on a line in avere of an asset account. */
+  dismissione?: Dismissione;
+  /**
+   * Change in the cost of an asset already recorded: in dare an increase
+   * (ancillary costs, extraordinary maintenance), in avere a reduction
+   * (grant deducted from cost, write-down).
+   */
+  variazione?: { cespiteId: string };
+}
+
+/**
+ * Card of a fixed asset, filled in when it is recorded. It feeds the asset
+ * register and is never graded. The cost is the amount of the line.
+ */
+export interface SchedaCespite {
+  id: string;
+  descrizione: string;
+  /** Date the asset is ready for use: depreciation starts here (OIC 16). */
+  entrataInFunzione: string; // ISO yyyy-mm-dd
+  aliquota: number; // percent, e.g. 12.5
+  /** First-year rule: twelfths from the month of entry, actual days, or half the rate. */
+  primoAnno: 'mesi' | 'giorni' | 'meta';
+  /** Unit cost up to 516,46 €: fully depreciated in the first year. */
+  integrale: boolean;
+  /**
+   * Opening entries only: depreciation already done before that year. For
+   * assets with a fund it is the fund; for intangibles written down directly
+   * ("in conto") the line already shows the net value, so the original cost
+   * is the line plus this amount.
+   */
+  fondoIniziale: Cents;
+}
+
+export interface Dismissione {
+  cespiteId: string;
+  /** Sale price net of VAT; 0 when scrapped. */
+  prezzo: Cents;
 }
 
 export interface Registrazione {

@@ -1,10 +1,11 @@
-import { useEffect, useRef, useState } from 'react';
+import { Fragment, useEffect, useRef, useState } from 'react';
 import { quadrante, trovaConto } from '../domain/conti';
 import { CAUSALI, corrispettiviDaLordi, impostaDa, righeDaCausale, trovaCausale } from '../domain/causali';
+import { beniDa, CATEGORIE, isContoCespite, nuovaScheda, type Bene } from '../domain/cespiti';
 import { data as fData, euro } from '../domain/formato';
 import { quadratura } from '../domain/stampe';
-import type { DatiIva, Registrazione, Riga } from '../domain/types';
-import { CampoConto, CampoImporto } from './campi';
+import type { DatiIva, Registrazione, Riga, SchedaCespite } from '../domain/types';
+import { CampoConto, CampoImporto, CampoPercentuale } from './campi';
 import { NATURE } from '../domain/esercizi';
 import { nuovoId } from './store';
 
@@ -37,6 +38,8 @@ export function PrimaNota({ regs, setRegs }: Props) {
     return (
       <Maschera
         iniziale={inModifica}
+        beni={beniDa(regs)}
+        fondiIniziali
         onAnnulla={() => setInModifica(null)}
         onConferma={(r) => {
           setRegs((prev) => (prev.some((p) => p.id === r.id) ? prev.map((p) => (p.id === r.id ? r : p)) : [...prev, r]));
@@ -119,6 +122,10 @@ export function Maschera(props: {
   natura?: ModoNatura;
   /** Shown above the form, e.g. the text of the operation to record. */
   intestazione?: React.ReactNode;
+  /** Assets already recorded, to pick the one sold. */
+  beni?: Bene[];
+  /** Asset cards ask for the fund already accumulated (opening entries). */
+  fondiIniziali?: boolean;
 }) {
   const modo = props.natura ?? 'auto';
   const [r, setR] = useState<Registrazione>(props.iniziale);
@@ -174,7 +181,8 @@ export function Maschera(props: {
     const cur = ultimo.current;
     const righe = cur.righe.filter((x) => x.conto != null || x.dare || x.avere).map((x) => {
       const c = trovaConto(x.conto);
-      return modo === 'docente' && !x.natura && c && (x.dare || x.avere) ? { ...x, natura: quadrante(c.natura, x.dare ? 'D' : 'A') } : x;
+      const y = modo === 'docente' && !x.natura && c && (x.dare || x.avere) ? { ...x, natura: quadrante(c.natura, x.dare ? 'D' : 'A') } : x;
+      return sistemaCespite(y, cur);
     });
     props.onConferma({ ...cur, righe });
   };
@@ -278,8 +286,10 @@ export function Maschera(props: {
           {r.righe.map((riga, i) => {
             const conto = trovaConto(riga.conto);
             const sez = riga.dare ? 'D' : riga.avere ? 'A' : null;
+            const colonne = modo === 'auto' ? 7 : 6;
             return (
-              <tr key={i}>
+              <Fragment key={i}>
+              <tr>
                 <td className="ruolo">{riga.descrizione}</td>
                 <td><CampoConto value={riga.conto} onChange={(c) => setRiga(i, { conto: c })} label={`Conto riga ${i + 1}`} /></td>
                 <td><CampoImporto value={riga.dare} onChange={(c) => setRiga(i, { dare: c, avere: c ? 0 : riga.avere })} label={`Dare riga ${i + 1}`} /></td>
@@ -299,6 +309,21 @@ export function Maschera(props: {
                   <button className="piccolo" title="Togli riga" onClick={() => setR({ ...r, righe: r.righe.filter((_, j) => j !== i) })}>×</button>
                 </td>
               </tr>
+              {isContoCespite(riga.conto) && (riga.dare > 0 || riga.avere > 0) && (
+                <tr className="riga-scheda">
+                  <td colSpan={colonne}>
+                    <MovimentoBene
+                      riga={riga}
+                      beni={(props.beni ?? []).filter((b) => b.conto === riga.conto && b.registrazioneId !== r.id)}
+                      schedaVuota={nuovaScheda('', riga.conto!, r.descrizione, r.data)}
+                      fondiIniziali={!!props.fondiIniziali}
+                      prezzoProposto={r.iva?.registro === 'vendite' ? r.iva.imponibile : 0}
+                      onChange={(campi) => setRiga(i, campi)}
+                    />
+                  </td>
+                </tr>
+              )}
+              </Fragment>
             );
           })}
         </tbody>
@@ -325,6 +350,142 @@ export function Maschera(props: {
         )}
       </div>
     </section>
+  );
+}
+
+/**
+ * On confirm: a line in dare on an asset account is either a new asset (it
+ * always gets its card, with the proposed values if the student did not open
+ * it) or an increase of an asset already recorded. A line in avere may record
+ * a sale or a reduction of cost; otherwise it is another movement (e.g. a
+ * direct write-down). Links left on lines that no longer need them are dropped.
+ */
+function sistemaCespite(x: Riga, r: Registrazione): Riga {
+  const { cespite, dismissione, variazione, ...resto } = x;
+  const out: Riga = { ...resto };
+  if (!isContoCespite(x.conto)) return out;
+  if (x.dare > 0) {
+    if (variazione?.cespiteId) out.variazione = variazione;
+    else out.cespite = cespite?.id ? cespite : { ...nuovaScheda('', x.conto, r.descrizione || (trovaConto(x.conto)?.nome ?? ''), r.data), ...cespite, id: nuovoId() };
+  } else if (x.avere > 0) {
+    if (dismissione?.cespiteId) out.dismissione = dismissione;
+    else if (variazione?.cespiteId) out.variazione = variazione;
+  }
+  return out;
+}
+
+const nomeBene = (b: Bene) => `${b.scheda.descrizione || 'bene senza descrizione'} (${fData(b.dataAcquisto)}, ${euro(b.costo, true)})`;
+
+/** Below a line on an asset account: what the line records for the asset register. */
+function MovimentoBene(props: {
+  riga: Riga;
+  beni: Bene[];
+  schedaVuota: SchedaCespite;
+  fondiIniziali: boolean;
+  prezzoProposto: number;
+  onChange: (campi: Partial<Riga>) => void;
+}) {
+  const { riga, beni } = props;
+  const conto = riga.conto!;
+  if (riga.dare > 0) {
+    const scelta = riga.variazione?.cespiteId ?? 'nuovo';
+    return (
+      <div className="scheda-bene">
+        <label className="largo">
+          Che cosa registri su questo conto?
+          <select
+            value={scelta}
+            onChange={(e) => props.onChange(e.target.value === 'nuovo' ? { variazione: undefined } : { variazione: { cespiteId: e.target.value }, cespite: undefined })}
+          >
+            <option value="nuovo">Un bene nuovo: compilo la scheda del bene</option>
+            {beni.map((b) => <option key={b.scheda.id} value={b.scheda.id}>Aumento del costo di: {nomeBene(b)}</option>)}
+          </select>
+        </label>
+        {scelta === 'nuovo' && (
+          <SchedaBene
+            conto={conto}
+            scheda={riga.cespite ?? props.schedaVuota}
+            fondiIniziali={props.fondiIniziali}
+            onChange={(s) => props.onChange({ cespite: s })}
+          />
+        )}
+      </div>
+    );
+  }
+  const d = riga.dismissione;
+  const scelta = d ? `v:${d.cespiteId}` : riga.variazione ? `r:${riga.variazione.cespiteId}` : '';
+  const scegli = (v: string) => {
+    if (!v) props.onChange({ dismissione: undefined, variazione: undefined });
+    else if (v.startsWith('v:')) props.onChange({ dismissione: { cespiteId: v.slice(2), prezzo: d?.prezzo ?? props.prezzoProposto }, variazione: undefined });
+    else props.onChange({ variazione: { cespiteId: v.slice(2) }, dismissione: undefined });
+  };
+  return (
+    <div className="scheda-bene">
+      <label className="largo">
+        Che cosa registri su questo conto?
+        <select value={scelta} onChange={(e) => scegli(e.target.value)}>
+          <option value="">{CATEGORIE[conto].inConto ? 'Quota di ammortamento in conto, o altro movimento' : 'Altro movimento'}</option>
+          {beni.length > 0 && (
+            <optgroup label="Vendita o eliminazione del bene">
+              {beni.map((b) => <option key={b.scheda.id} value={`v:${b.scheda.id}`}>Vendita o eliminazione di: {nomeBene(b)}</option>)}
+            </optgroup>
+          )}
+          {beni.length > 0 && (
+            <optgroup label="Riduzione del costo (contributo, svalutazione)">
+              {beni.map((b) => <option key={b.scheda.id} value={`r:${b.scheda.id}`}>Riduzione del costo di: {nomeBene(b)}</option>)}
+            </optgroup>
+          )}
+        </select>
+      </label>
+      {d && (
+        <label>
+          Prezzo di vendita (senza IVA; 0 se eliminato)
+          <CampoImporto value={d.prezzo} onChange={(c) => props.onChange({ dismissione: { ...d, prezzo: c } })} label="Prezzo di vendita" />
+        </label>
+      )}
+    </div>
+  );
+}
+
+function SchedaBene(props: { conto: number; scheda: SchedaCespite; fondiIniziali: boolean; onChange: (s: SchedaCespite) => void }) {
+  const s = props.scheda;
+  const inConto = CATEGORIE[props.conto].inConto;
+  const set = (campi: Partial<SchedaCespite>) => props.onChange({ ...s, id: s.id || nuovoId(), ...campi });
+  return (
+    <>
+      <b>Scheda del bene</b>
+      <label className="largo">
+        Descrizione
+        <input value={s.descrizione} onChange={(e) => set({ descrizione: e.target.value })} />
+      </label>
+      <label>
+        Entrata in funzione
+        <input type="date" value={s.entrataInFunzione} onChange={(e) => set({ entrataInFunzione: e.target.value })} />
+      </label>
+      <label>
+        Aliquota %
+        <CampoPercentuale value={s.aliquota} onChange={(n) => set({ aliquota: n })} label="Aliquota di ammortamento" />
+      </label>
+      <label>
+        Primo anno
+        <select value={s.primoAnno} onChange={(e) => set({ primoAnno: e.target.value as SchedaCespite['primoAnno'] })}>
+          <option value="mesi">dodicesimi dal mese di entrata in funzione</option>
+          <option value="meta">metà aliquota</option>
+          <option value="giorni">giorni effettivi di utilizzo</option>
+        </select>
+      </label>
+      {props.fondiIniziali && (
+        <label>
+          {inConto ? 'Ammortamenti già fatti (in conto)' : 'Fondo già accumulato'}
+          <CampoImporto value={s.fondoIniziale} onChange={(c) => set({ fondoIniziale: c })} label="Ammortamenti già effettuati" />
+        </label>
+      )}
+      <label className="spunta">
+        <input type="checkbox" checked={s.integrale} onChange={(e) => set({ integrale: e.target.checked })} />
+        Costo unitario fino a 516,46 €: ammortamento intero nell'anno
+      </label>
+      <p className="aiuto">{CATEGORIE[props.conto].nota}</p>
+    </>
   );
 }
 

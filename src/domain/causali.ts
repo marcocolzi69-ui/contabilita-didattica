@@ -79,6 +79,26 @@ export const CAUSALI: Causale[] = [
     ],
   },
   {
+    codice: 'VC',
+    descrizione: 'Vendita cespite',
+    registro: 'vendite',
+    righe: [
+      { ruolo: 'Cliente', conto: 27, sezione: 'D', importo: 'totale' },
+      { ruolo: 'Fondo ammortamento', conto: null, sezione: 'D', importo: 'libero' },
+      { ruolo: 'Bene venduto', conto: null, sezione: 'A', importo: 'libero' },
+      { ruolo: 'IVA a debito', conto: 72, sezione: 'A', importo: 'imposta' },
+      { ruolo: 'Plusvalenza (avere) o minusvalenza (dare)', conto: null, sezione: 'A', importo: 'libero' },
+    ],
+  },
+  {
+    codice: 'AM',
+    descrizione: 'Ammortamento',
+    righe: [
+      { ruolo: 'Quota di ammortamento', conto: null, sezione: 'D', importo: 'libero' },
+      { ruolo: 'Fondo ammortamento', conto: null, sezione: 'A', importo: 'libero' },
+    ],
+  },
+  {
     codice: 'GEN',
     descrizione: 'Scrittura generica (scelgo io i conti)',
     righe: [
