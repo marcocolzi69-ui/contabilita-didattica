@@ -266,7 +266,11 @@ export function RegistroCespiti({ regs, teorica, modifica }: { regs: Registrazio
           </tr>
         </thead>
         <tbody>
-          {righe.length === 0 && <tr><td colSpan={colonne} className="vuoto">Nessun bene. Registra l'acquisto su un conto di immobilizzazione e compila la scheda del bene.</td></tr>}
+          {righe.length === 0 && <tr><td colSpan={colonne} className="vuoto">
+            {riep.length > 0
+              ? 'Nessun bene nel registro: ci sono movimenti sui conti delle immobilizzazioni o dei fondi, ma manca la scheda del bene. Il bene entra nel registro con la registrazione dell\'acquisto o con la situazione iniziale dell\'esercizio.'
+              : 'Nessun bene. Registra l\'acquisto su un conto di immobilizzazione e compila la scheda del bene.'}
+          </td></tr>}
           {righe.map((x) => {
             const s = x.bene.scheda;
             const aperta = bozza?.id === s.id;

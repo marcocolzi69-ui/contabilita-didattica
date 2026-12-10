@@ -220,7 +220,18 @@ export function riepilogoCespiti(registrazioni: Registrazione[], y: number): Rie
     return s;
   };
   const usati = new Set<number>(registro.map((x) => x.bene.conto));
-  for (const r of registrazioni) for (const riga of r.righe) if (isContoCespite(riga.conto)) usati.add(riga.conto);
+  // An asset account also shows when only its fund or its depreciation cost moved
+  // (e.g. a depreciation entry for an asset nobody registered).
+  const daCollegato = new Map<number, number>();
+  for (const [k, c] of Object.entries(CATEGORIE)) {
+    if (c.fondo != null) daCollegato.set(c.fondo, Number(k));
+    if (c.ammortamento != null) daCollegato.set(c.ammortamento, Number(k));
+  }
+  for (const r of registrazioni) for (const riga of r.righe) {
+    if (isContoCespite(riga.conto)) usati.add(riga.conto);
+    const legato = riga.conto == null ? undefined : daCollegato.get(riga.conto);
+    if (legato != null) usati.add(legato);
+  }
   return [...usati].sort((a, b) => a - b).map((conto) => {
     const cat = CATEGORIE[conto];
     return {

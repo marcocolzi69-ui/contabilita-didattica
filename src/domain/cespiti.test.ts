@@ -148,4 +148,11 @@ describe('registro dei beni ammortizzabili', () => {
     expect(imp).toMatchObject({ conto: 1, saldo: 5000000, fondo: 250000, quoteRegistrate: 250000, quoteTeoriche: 250000 });
     expect(soft).toMatchObject({ conto: 8, inConto: true, saldo: 200000, fondo: 0, quoteRegistrate: 200000, quoteTeoriche: 200000 });
   });
+
+  it('shows the asset account when only the depreciation entry exists', () => {
+    const am = reg('a', '2026-12-31', [{ conto: 106, dare: 50000, avere: 0 }, { conto: 17, dare: 0, avere: 50000 }]);
+    const riep = riepilogoCespiti([am], 2026);
+    expect(riep).toHaveLength(1);
+    expect(riep[0]).toMatchObject({ conto: 5, saldo: 0, fondo: 50000, quoteRegistrate: 50000, quoteTeoriche: 0 });
+  });
 });
