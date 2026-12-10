@@ -480,6 +480,12 @@ export function SchedaBene(props: { conto: number; scheda: SchedaCespite; fondiI
           <CampoImporto value={s.fondoIniziale} onChange={(c) => set({ fondoIniziale: c })} label="Ammortamenti già effettuati" />
         </label>
       )}
+      {props.fondiIniziali && (
+        <p className="aiuto">
+          {inConto ? 'Gli ammortamenti già fatti sono quelli' : 'Il fondo già accumulato è quello'} alla data di questa registrazione:
+          dall'anno della registrazione in poi le quote le calcola l'app. Per una riapertura dei conti usa il 1° gennaio dell'anno dell'esercizio.
+        </p>
+      )}
       <label className="spunta">
         <input type="checkbox" checked={s.integrale} onChange={(e) => set({ integrale: e.target.checked })} />
         Costo unitario fino a 516,46 €: ammortamento intero nell'anno
