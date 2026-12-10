@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { beniDa, CATEGORIE, nuovaScheda, quotaAnno, registroCespiti, riepilogoCespiti } from './cespiti';
+import { aggiornaScheda, beniDa, CATEGORIE, nuovaScheda, quotaAnno, registroCespiti, riepilogoCespiti } from './cespiti';
 import { trovaConto } from './conti';
 import type { Registrazione, Riga, SchedaCespite } from './types';
 
@@ -89,6 +89,17 @@ describe('quote di ammortamento', () => {
     // (80.000 − 20.000) × 10% × 10/12
     expect(x.quota).toBe(500000);
     expect(x.residuo).toBe(5500000);
+  });
+});
+
+describe('modifica della scheda dal registro', () => {
+  it('replaces the card in the entry that holds it and recomputes the quota', () => {
+    const s = scheda({ id: 'k', entrataInFunzione: '2027-07-01' });
+    const regs = [acquisto(s, 5000000, '2027-07-01')];
+    const nuove = aggiornaScheda(regs, { ...s, entrataInFunzione: '2027-12-01' });
+    expect(nuove[0].righe[0].cespite?.entrataInFunzione).toBe('2027-12-01');
+    expect(regs[0].righe[0].cespite?.entrataInFunzione).toBe('2027-07-01');
+    expect(registroCespiti(nuove, 2027)[0].quota).toBe(41667);
   });
 });
 

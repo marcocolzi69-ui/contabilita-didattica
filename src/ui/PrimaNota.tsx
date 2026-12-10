@@ -315,7 +315,7 @@ export function Maschera(props: {
                     <MovimentoBene
                       riga={riga}
                       beni={(props.beni ?? []).filter((b) => b.conto === riga.conto && b.registrazioneId !== r.id)}
-                      schedaVuota={nuovaScheda('', riga.conto!, r.descrizione, r.data)}
+                      schedaVuota={nuovaScheda('', riga.conto!, trovaConto(riga.conto)?.nome ?? '', r.data)}
                       fondiIniziali={!!props.fondiIniziali}
                       prezzoProposto={r.iva?.registro === 'vendite' ? r.iva.imponibile : 0}
                       onChange={(campi) => setRiga(i, campi)}
@@ -366,7 +366,7 @@ function sistemaCespite(x: Riga, r: Registrazione): Riga {
   if (!isContoCespite(x.conto)) return out;
   if (x.dare > 0) {
     if (variazione?.cespiteId) out.variazione = variazione;
-    else out.cespite = cespite?.id ? cespite : { ...nuovaScheda('', x.conto, r.descrizione || (trovaConto(x.conto)?.nome ?? ''), r.data), ...cespite, id: nuovoId() };
+    else out.cespite = cespite?.id ? cespite : { ...nuovaScheda('', x.conto, trovaConto(x.conto)?.nome ?? r.descrizione, r.data), ...cespite, id: nuovoId() };
   } else if (x.avere > 0) {
     if (dismissione?.cespiteId) out.dismissione = dismissione;
     else if (variazione?.cespiteId) out.variazione = variazione;
@@ -447,7 +447,7 @@ function MovimentoBene(props: {
   );
 }
 
-function SchedaBene(props: { conto: number; scheda: SchedaCespite; fondiIniziali: boolean; onChange: (s: SchedaCespite) => void }) {
+export function SchedaBene(props: { conto: number; scheda: SchedaCespite; fondiIniziali: boolean; onChange: (s: SchedaCespite) => void }) {
   const s = props.scheda;
   const inConto = CATEGORIE[props.conto].inConto;
   const set = (campi: Partial<SchedaCespite>) => props.onChange({ ...s, id: s.id || nuovoId(), ...campi });
@@ -484,6 +484,10 @@ function SchedaBene(props: { conto: number; scheda: SchedaCespite; fondiIniziali
         <input type="checkbox" checked={s.integrale} onChange={(e) => set({ integrale: e.target.checked })} />
         Costo unitario fino a 516,46 €: ammortamento intero nell'anno
       </label>
+      <p className="aiuto">
+        La data di entrata in funzione è proposta uguale alla data di registrazione: correggila se il bene è entrato in funzione in un altro giorno.
+        Puoi correggere la scheda anche dal registro dei beni ammortizzabili.
+      </p>
       <p className="aiuto">{CATEGORIE[props.conto].nota}</p>
     </>
   );

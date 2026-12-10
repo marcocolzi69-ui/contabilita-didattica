@@ -5,8 +5,8 @@ import { data as fData, euro } from '../domain/formato';
 import { quadratura } from '../domain/stampe';
 import type { Registrazione } from '../domain/types';
 import { Maschera, type ModoNatura } from './PrimaNota';
-import { BilancioVerifica, LibroGiornale, Liquidazione, Mastrini, RegistroCespiti, RegistroCorrispettivi, RegistroIva } from './Stampe';
-import { beniDa } from '../domain/cespiti';
+import { BilancioVerifica, LibroGiornale, Liquidazione, Mastrini, RegistroCespiti, RegistroCorrispettivi, RegistroIva, type ModificaSchede } from './Stampe';
+import { aggiornaScheda, beniDa } from '../domain/cespiti';
 import { nuovoId } from './store';
 
 type BloccoPN = Extract<Blocco, { tipo: 'primanota' }>;
@@ -25,13 +25,13 @@ const SCHEDE = [
 type Scheda = (typeof SCHEDE)[number]['id'];
 
 /** Prints of the exercise: the opening entries plus the given ones. */
-export function StampeEsercizio({ scheda, regs, teorica }: { scheda: Exclude<Scheda, 'operazioni'>; regs: Registrazione[]; teorica: boolean }) {
+export function StampeEsercizio({ scheda, regs, teorica, modifica }: { scheda: Exclude<Scheda, 'operazioni'>; regs: Registrazione[]; teorica: boolean; modifica?: ModificaSchede }) {
   return (
     <div className="stampe-esercizio">
       {scheda === 'giornale' && <LibroGiornale regs={regs} />}
       {scheda === 'mastrini' && <Mastrini regs={regs} />}
       {scheda === 'bilancio' && <BilancioVerifica regs={regs} />}
-      {scheda === 'cespiti' && <RegistroCespiti regs={regs} teorica={teorica} />}
+      {scheda === 'cespiti' && <RegistroCespiti regs={regs} teorica={teorica} modifica={modifica} />}
       {scheda === 'acquisti' && <RegistroIva regs={regs} registro="acquisti" />}
       {scheda === 'vendite' && <RegistroIva regs={regs} registro="vendite" />}
       {scheda === 'corrispettivi' && <RegistroCorrispettivi regs={regs} />}
@@ -98,7 +98,18 @@ export function PannelloPrimaNota(props: {
   return (
     <div className="pannello-pn">
       <Schede attiva={scheda} onScegli={setScheda} />
-      {scheda !== 'operazioni' ? <StampeEsercizio scheda={scheda} regs={tutte} teorica={props.natura === 'docente'} /> : (
+      {scheda !== 'operazioni' ? (
+        <StampeEsercizio
+          scheda={scheda}
+          regs={tutte}
+          teorica={props.natura === 'docente'}
+          modifica={{
+            onSalva: (s) => props.onChange(aggiornaScheda(registrazioni, s)),
+            puo: (b) => registrazioni.some((r) => r.id === b.registrazioneId),
+            fondiIniziali: false,
+          }}
+        />
+      ) : (
         <>
           {blocco.iniziali.length > 0 && (
             <p className="aiuto">La situazione iniziale è già registrata ({blocco.iniziali.length} {blocco.iniziali.length === 1 ? 'registrazione' : 'registrazioni'}): la trovi nel libro giornale e nei mastrini.</p>

@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { aggiornaScheda } from './domain/cespiti';
 import { esempio } from './domain/esempio';
 import { ElencoConti } from './ui/campi';
 import { PrimaNota } from './ui/PrimaNota';
@@ -134,7 +135,13 @@ export function App({ profilo, onEsci }: { profilo: Profilo | null; onEsci: () =
           {pagina === 'giornale' && <LibroGiornale regs={regs} />}
           {pagina === 'mastrini' && <Mastrini regs={regs} />}
           {pagina === 'bilancio' && <BilancioVerifica regs={regs} />}
-          {pagina === 'cespiti' && <RegistroCespiti regs={regs} teorica />}
+          {pagina === 'cespiti' && (
+            <RegistroCespiti
+              regs={regs}
+              teorica
+              modifica={{ onSalva: (s) => setRegs((prev) => aggiornaScheda(prev, s)), puo: () => true, fondiIniziali: true }}
+            />
+          )}
           {pagina === 'ivaAcquisti' && <RegistroIva regs={regs} registro="acquisti" />}
           {pagina === 'ivaVendite' && <RegistroIva regs={regs} registro="vendite" />}
           {pagina === 'corrispettivi' && <RegistroCorrispettivi regs={regs} />}

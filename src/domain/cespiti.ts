@@ -51,6 +51,15 @@ export function nuovaScheda(id: string, conto: number, descrizione: string, data
   };
 }
 
+/** Replace an asset card wherever it is stored (edited from the register). */
+export function aggiornaScheda(registrazioni: Registrazione[], scheda: SchedaCespite): Registrazione[] {
+  return registrazioni.map((r) =>
+    r.righe.some((x) => x.cespite?.id === scheda.id)
+      ? { ...r, righe: r.righe.map((x) => (x.cespite?.id === scheda.id ? { ...x, cespite: scheda } : x)) }
+      : r,
+  );
+}
+
 /** An asset as found in the entries: its card, cost, changes and possible sale. */
 export interface Bene {
   scheda: SchedaCespite;

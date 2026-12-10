@@ -1,12 +1,13 @@
-import { useState } from 'react';
+import { Fragment, useState } from 'react';
 import { PIANO_DEI_CONTI, trovaConto } from '../domain/conti';
 import { CAUSALI } from '../domain/causali';
 import { data as fData, euro, MESI } from '../domain/formato';
 import {
   bilancioDiVerifica, libroGiornale, liquidazioneIva, mastrino, registroCorrispettivi, registroIva, riepilogoAliquote,
 } from '../domain/stampe';
-import { registroCespiti, riepilogoCespiti } from '../domain/cespiti';
-import type { Registrazione, Registro } from '../domain/types';
+import { registroCespiti, riepilogoCespiti, type Bene } from '../domain/cespiti';
+import type { Registrazione, Registro, SchedaCespite } from '../domain/types';
+import { SchedaBene } from './PrimaNota';
 import { CampoConto } from './campi';
 
 function Intestazione({ titolo, sotto }: { titolo: string; sotto?: string }) {
@@ -220,17 +221,27 @@ export function Liquidazione({ regs }: { regs: Registrazione[] }) {
   );
 }
 
+/** Editing asset cards from the register; without it the register is read-only. */
+export interface ModificaSchede {
+  onSalva: (s: SchedaCespite) => void;
+  /** Whether this asset belongs to the entries the user may change. */
+  puo: (b: Bene) => boolean;
+  fondiIniziali: boolean;
+}
+
 /**
  * Register of depreciable assets. With `teorica` off (an exercise not yet
  * handed in) it shows only what the student recorded, without the quotas
  * computed by the app.
  */
-export function RegistroCespiti({ regs, teorica }: { regs: Registrazione[]; teorica: boolean }) {
+export function RegistroCespiti({ regs, teorica, modifica }: { regs: Registrazione[]; teorica: boolean; modifica?: ModificaSchede }) {
+  const [bozza, setBozza] = useState<SchedaCespite | null>(null);
   const anni = [...new Set(regs.map((r) => Number(r.data.slice(0, 4))))].sort();
   const [anno, setAnno] = useState(anni[anni.length - 1] ?? new Date().getFullYear());
   const righe = registroCespiti(regs, anno);
   const riep = riepilogoCespiti(regs, anno);
   const somma = (f: (x: (typeof righe)[number]) => number) => righe.reduce((s, x) => s + f(x), 0);
+  const colonne = (teorica ? 14 : 10) + (modifica ? 1 : 0);
   return (
     <section>
       <Intestazione
@@ -251,14 +262,17 @@ export function RegistroCespiti({ regs, teorica }: { regs: Registrazione[]; teor
             {teorica && <><th className="num">Quota dell'anno</th><th className="num">Ammortamenti a fine anno</th><th className="num">Valore residuo</th></>}
             <th>Vendita</th><th className="num">Prezzo</th>
             {teorica && <th className="num">Plus (+) / minus (−)</th>}
+            {modifica && <th className="non-stampare" />}
           </tr>
         </thead>
         <tbody>
-          {righe.length === 0 && <tr><td colSpan={teorica ? 14 : 10} className="vuoto">Nessun bene. Registra l'acquisto su un conto di immobilizzazione e compila la scheda del bene.</td></tr>}
+          {righe.length === 0 && <tr><td colSpan={colonne} className="vuoto">Nessun bene. Registra l'acquisto su un conto di immobilizzazione e compila la scheda del bene.</td></tr>}
           {righe.map((x) => {
             const s = x.bene.scheda;
+            const aperta = bozza?.id === s.id;
             return (
-              <tr key={s.id}>
+              <Fragment key={s.id}>
+              <tr>
                 <td>{s.descrizione}{s.integrale ? ' (fino a 516,46 €)' : ''}</td>
                 <td>{x.bene.conto} {trovaConto(x.bene.conto)?.nome}</td>
                 <td>{fData(x.bene.dataAcquisto)}</td>
@@ -271,7 +285,26 @@ export function RegistroCespiti({ regs, teorica }: { regs: Registrazione[]; teor
                 <td>{x.bene.vendita ? fData(x.bene.vendita.data) : ''}</td>
                 <td className="num">{x.bene.vendita ? euro(x.bene.vendita.prezzo, true) : ''}</td>
                 {teorica && <td className="num">{x.plusMinus != null ? `${x.plusMinus >= 0 ? '+' : '−'} ${euro(Math.abs(x.plusMinus), true)}` : ''}</td>}
+                {modifica && (
+                  <td className="non-stampare">
+                    {modifica.puo(x.bene) && !aperta && <button className="piccolo" onClick={() => setBozza(s)}>Modifica scheda</button>}
+                  </td>
+                )}
               </tr>
+              {aperta && modifica && bozza && (
+                <tr className="riga-scheda non-stampare">
+                  <td colSpan={colonne}>
+                    <div className="scheda-bene">
+                      <SchedaBene conto={x.bene.conto} scheda={bozza} fondiIniziali={modifica.fondiIniziali} onChange={setBozza} />
+                      <div className="tasti">
+                        <button className="tasto" onClick={() => { modifica.onSalva(bozza); setBozza(null); }}>Salva la scheda</button>
+                        <button className="tasto secondario" onClick={() => setBozza(null)}>Annulla</button>
+                      </div>
+                    </div>
+                  </td>
+                </tr>
+              )}
+              </Fragment>
             );
           })}
         </tbody>
@@ -285,7 +318,7 @@ export function RegistroCespiti({ regs, teorica }: { regs: Registrazione[]; teor
               <td className="num"><b>{euro(somma((x) => x.quota), true)}</b></td>
               <td className="num"><b>{euro(somma((x) => x.fondoFine), true)}</b></td>
               <td className="num"><b>{euro(somma((x) => x.residuo), true)}</b></td>
-              <td colSpan={3} />
+              <td colSpan={modifica ? 4 : 3} />
             </tr>
           </tfoot>
         )}
