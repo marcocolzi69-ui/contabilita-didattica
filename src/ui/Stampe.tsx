@@ -241,7 +241,7 @@ export function RegistroCespiti({ regs, teorica, modifica }: { regs: Registrazio
   const righe = registroCespiti(regs, anno);
   const riep = riepilogoCespiti(regs, anno);
   const somma = (f: (x: (typeof righe)[number]) => number) => righe.reduce((s, x) => s + f(x), 0);
-  const colonne = (teorica ? 14 : 10) + (modifica ? 1 : 0);
+  const colonne = teorica ? 14 : 10;
   return (
     <section>
       <Intestazione
@@ -253,7 +253,7 @@ export function RegistroCespiti({ regs, teorica, modifica }: { regs: Registrazio
       <div className="filtri non-stampare">
         <label>Anno <input type="number" value={anno} onChange={(e) => setAnno(Number(e.target.value))} /></label>
       </div>
-      <table className="griglia stampa">
+      <table className="griglia stampa registro-cespiti">
         <thead>
           <tr>
             <th>Bene</th><th>Conto</th><th>Acquisto</th><th>In funzione dal</th>
@@ -262,7 +262,6 @@ export function RegistroCespiti({ regs, teorica, modifica }: { regs: Registrazio
             {teorica && <><th className="num">Quota dell'anno</th><th className="num">Ammortamenti a fine anno</th><th className="num">Valore residuo</th></>}
             <th>Vendita</th><th className="num">Prezzo</th>
             {teorica && <th className="num">Plus (+) / minus (−)</th>}
-            {modifica && <th className="non-stampare" />}
           </tr>
         </thead>
         <tbody>
@@ -273,7 +272,12 @@ export function RegistroCespiti({ regs, teorica, modifica }: { regs: Registrazio
             return (
               <Fragment key={s.id}>
               <tr>
-                <td>{s.descrizione}{s.integrale ? ' (fino a 516,46 €)' : ''}</td>
+                <td>
+                  {s.descrizione}{s.integrale ? ' (fino a 516,46 €)' : ''}
+                  {modifica?.puo(x.bene) && !aperta && (
+                    <div className="non-stampare"><button className="piccolo" onClick={() => setBozza(s)}>Modifica scheda</button></div>
+                  )}
+                </td>
                 <td>{x.bene.conto} {trovaConto(x.bene.conto)?.nome}</td>
                 <td>{fData(x.bene.dataAcquisto)}</td>
                 <td>{fData(s.entrataInFunzione)}{s.primoAnno === 'meta' ? ' (½ aliq. 1° anno)' : s.primoAnno === 'giorni' ? ' (a giorni)' : ''}</td>
@@ -285,11 +289,6 @@ export function RegistroCespiti({ regs, teorica, modifica }: { regs: Registrazio
                 <td>{x.bene.vendita ? fData(x.bene.vendita.data) : ''}</td>
                 <td className="num">{x.bene.vendita ? euro(x.bene.vendita.prezzo, true) : ''}</td>
                 {teorica && <td className="num">{x.plusMinus != null ? `${x.plusMinus >= 0 ? '+' : '−'} ${euro(Math.abs(x.plusMinus), true)}` : ''}</td>}
-                {modifica && (
-                  <td className="non-stampare">
-                    {modifica.puo(x.bene) && !aperta && <button className="piccolo" onClick={() => setBozza(s)}>Modifica scheda</button>}
-                  </td>
-                )}
               </tr>
               {aperta && modifica && bozza && (
                 <tr className="riga-scheda non-stampare">
@@ -318,7 +317,7 @@ export function RegistroCespiti({ regs, teorica, modifica }: { regs: Registrazio
               <td className="num"><b>{euro(somma((x) => x.quota), true)}</b></td>
               <td className="num"><b>{euro(somma((x) => x.fondoFine), true)}</b></td>
               <td className="num"><b>{euro(somma((x) => x.residuo), true)}</b></td>
-              <td colSpan={modifica ? 4 : 3} />
+              <td colSpan={3} />
             </tr>
           </tfoot>
         )}
