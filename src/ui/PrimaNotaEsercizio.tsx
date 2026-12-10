@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { trovaConto } from '../domain/conti';
-import { NATURE, type Blocco, type EsitoBlocco, type EsitoRegistrazione } from '../domain/esercizi';
+import { dataDaTesto, NATURE, type Blocco, type EsitoBlocco, type EsitoRegistrazione } from '../domain/esercizi';
 import { data as fData, euro } from '../domain/formato';
 import { quadratura } from '../domain/stampe';
 import type { Registrazione } from '../domain/types';
@@ -71,7 +71,10 @@ export function PannelloPrimaNota(props: {
   const nuova = (operazione: string) => {
     const numero = tutte.reduce((m, r) => Math.max(m, r.numero), 0) + 1;
     const precedenti = ordina(registrazioni);
-    const data = precedenti.length ? precedenti[precedenti.length - 1].data : blocco.iniziali[0]?.data ?? new Date().toISOString().slice(0, 10);
+    const ultima = precedenti.length ? precedenti[precedenti.length - 1].data : blocco.iniziali[0]?.data ?? new Date().toISOString().slice(0, 10);
+    // The date written at the start of the operation text, if any.
+    const testo = blocco.operazioni.find((o) => o.id === operazione)?.testo ?? '';
+    const data = dataDaTesto(testo, Number(ultima.slice(0, 4))) ?? ultima;
     setInModifica({ id: nuovoId(), numero, data, causale: '', descrizione: '', righe: [], operazione });
   };
 

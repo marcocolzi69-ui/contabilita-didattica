@@ -217,3 +217,4 @@ details.soluzione-box summary { cursor: pointer; }
 .scheda-bene .tasti { width: 100%; margin: 4px 0 0; }
 .griglia.registro-cespiti th, .griglia.registro-cespiti th.num { white-space: normal; vertical-align: bottom; }
 .registro-cespiti td .piccolo { margin-top: 4px; white-space: nowrap; }
+.scorrevole { overflow-x: auto; max-width: 100%; }

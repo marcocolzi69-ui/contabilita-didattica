@@ -87,7 +87,7 @@ export const CAUSALI: Causale[] = [
       { ruolo: 'Fondo ammortamento', conto: null, sezione: 'D', importo: 'libero' },
       { ruolo: 'Bene venduto', conto: null, sezione: 'A', importo: 'libero' },
       { ruolo: 'IVA a debito', conto: 72, sezione: 'A', importo: 'imposta' },
-      { ruolo: 'Plusvalenza (avere) o minusvalenza (dare)', conto: null, sezione: 'A', importo: 'libero' },
+      { ruolo: 'Plusvalenza o minusvalenza', conto: null, sezione: 'A', importo: 'libero' },
     ],
   },
   {

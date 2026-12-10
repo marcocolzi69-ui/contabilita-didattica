@@ -261,6 +261,23 @@ export function correggiPrimaNota(operazioni: Operazione[], studente: Registrazi
   return { stato, punti, massimo, operazioni: esiti };
 }
 
+/**
+ * Date at the start of an operation text ("31/12/2026 rilevare…", "3/1 …",
+ * "15.03.26 …") as ISO, so a new entry can propose it. Without a year the
+ * given one is used. Null when the text does not start with a valid date.
+ */
+export function dataDaTesto(testo: string, annoPredefinito: number): string | null {
+  const m = /^\s*(\d{1,2})[/.-](\d{1,2})(?:[/.-](\d{2}|\d{4}))?(?!\d)/.exec(testo);
+  if (!m) return null;
+  const g = Number(m[1]);
+  const mm = Number(m[2]);
+  let a = m[3] ? Number(m[3]) : annoPredefinito;
+  if (a < 100) a += 2000;
+  const d = new Date(Date.UTC(a, mm - 1, g));
+  if (d.getUTCFullYear() !== a || d.getUTCMonth() !== mm - 1 || d.getUTCDate() !== g) return null;
+  return `${a}-${String(mm).padStart(2, '0')}-${String(g).padStart(2, '0')}`;
+}
+
 export function puntiTesto(e: Pick<Esito, 'punti' | 'massimo'>): string {
   const p = Number.isInteger(e.punti) ? String(e.punti) : e.punti.toFixed(1).replace('.', ',');
   return `${p} su ${e.massimo}`;

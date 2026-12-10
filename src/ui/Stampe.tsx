@@ -253,6 +253,7 @@ export function RegistroCespiti({ regs, teorica, modifica }: { regs: Registrazio
       <div className="filtri non-stampare">
         <label>Anno <input type="number" value={anno} onChange={(e) => setAnno(Number(e.target.value))} /></label>
       </div>
+      <div className="scorrevole">
       <table className="griglia stampa registro-cespiti">
         <thead>
           <tr>
@@ -322,6 +323,7 @@ export function RegistroCespiti({ regs, teorica, modifica }: { regs: Registrazio
           </tfoot>
         )}
       </table>
+      </div>
 
       {riep.length > 0 && (
         <>

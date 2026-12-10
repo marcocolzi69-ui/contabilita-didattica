@@ -54,7 +54,7 @@ Le regole del corso (fatture sempre da clienti e fornitori, busta paga in tre sc
 - Errore = qualsiasi differenza: conto, importo, data, dare/avere, natura.
 - Unica tolleranza: conto "adiacente", cioè codice del conto corretto ±1. Vale mezzo punto ed è evidenziato in giallo.
 - La natura del conto la indica lo studente, riga per riga, e deve essere giusta.
-- Prima nota completa: operazioni testuali; per ognuna lo studente fa una o più registrazioni con la maschera causali/IVA. 1 punto per operazione. Numero documento e controparte NON vengono corretti. Il docente può caricare una situazione iniziale facoltativa.
+- Prima nota completa: operazioni testuali; per ognuna lo studente fa una o più registrazioni con la maschera causali/IVA. 1 punto per operazione. Numero documento e controparte NON vengono corretti. Il docente può caricare una situazione iniziale facoltativa. Se il testo dell'operazione comincia con una data, la registrazione nuova la propone (decisione di Marco); altrimenti propone la data dell'ultima registrazione.
 - Il punteggio automatico è visibile a docente e studente. Il docente dà un giudizio (non un voto): insufficiente, sufficiente, buono, ottimo, più un commento.
 
 ## Piano dei conti
